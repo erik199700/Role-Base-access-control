@@ -11,6 +11,20 @@ Aplikasi Laravel untuk autentikasi dan pengelolaan pengguna, role, serta permiss
 - Pencarian langsung pada tabel pengguna, role, dan permission, dengan filter server-side dan pagination.
 - Pesan validasi form menggunakan Bahasa Indonesia.
 
+## Tampilan aplikasi
+
+### Dashboard
+
+![Dashboard aplikasi RBAC](docs/screenshots/dashboard.jpg)
+
+### Pengaturan permission untuk role
+
+![Pengaturan permission role admin](docs/screenshots/role-permissions.jpg)
+
+### Pengaturan role untuk pengguna
+
+![Pengaturan role pengguna](docs/screenshots/user-roles.jpg)
+
 ## Persyaratan
 
 - PHP 8.3 atau lebih baru
