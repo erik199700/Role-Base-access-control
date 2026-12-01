@@ -7,7 +7,6 @@ if (deleteDialog instanceof HTMLDialogElement) {
   const cancelButton = deleteDialog.querySelector('[data-delete-cancel]');
   const confirmButton = deleteDialog.querySelector('[data-delete-confirm-submit]');
   let pendingForm = null;
-  let pendingSubmitter = null;
   let approvedForm = null;
 
   document.addEventListener('submit', (event) => {
@@ -24,7 +23,6 @@ if (deleteDialog instanceof HTMLDialogElement) {
 
     event.preventDefault();
     pendingForm = form;
-    pendingSubmitter = event.submitter instanceof HTMLButtonElement ? event.submitter : null;
     entityText.textContent = form.dataset.confirmEntity || 'data';
     targetName.textContent = form.dataset.confirmName || '';
     message.textContent = form.dataset.confirmMessage || 'Tindakan ini tidak dapat dibatalkan.';
@@ -39,18 +37,10 @@ if (deleteDialog instanceof HTMLDialogElement) {
     }
 
     const form = pendingForm;
-    const submitter = pendingSubmitter;
     pendingForm = null;
-    pendingSubmitter = null;
     deleteDialog.close();
     approvedForm = form;
-
-    if (submitter && submitter.form === form) {
-      form.requestSubmit(submitter);
-    } else {
-      form.requestSubmit();
-    }
-
+    form.requestSubmit();
     approvedForm = null;
   });
 
@@ -62,6 +52,5 @@ if (deleteDialog instanceof HTMLDialogElement) {
 
   deleteDialog.addEventListener('close', () => {
     pendingForm = null;
-    pendingSubmitter = null;
   });
 }

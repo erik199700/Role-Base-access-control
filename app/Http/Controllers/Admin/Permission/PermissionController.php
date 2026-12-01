@@ -53,11 +53,7 @@ class PermissionController extends Controller
         }
 
         if ($search !== '') {
-            $query->where(function (Builder $query) use ($search): void {
-                $query->where('nama', 'like', $search.'%')
-                    ->orWhere('modul', 'like', $search.'%')
-                    ->orWhere('slug', 'like', $search.'%');
-            });
+            $query->search($search);
         }
 
         $query->orderBy($sort, $direction);
@@ -108,6 +104,10 @@ class PermissionController extends Controller
 
             $roleAdmin->givePermissionTo($permission);
         });
+
+        if ($request->input('after_create') === 'create_another') {
+            return redirect()->route('permission.create')->with('success', 'Permission berhasil ditambahkan.');
+        }
 
         return redirect()->route('permission.index')->with('success', 'Permission berhasil ditambahkan.');
     }

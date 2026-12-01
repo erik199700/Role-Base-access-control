@@ -54,10 +54,7 @@ class UserController extends Controller
         }
 
         if ($search !== '') {
-            $query->where(function (Builder $query) use ($search): void {
-                $query->where('name', 'like', $search.'%')
-                    ->orWhere('email', 'like', $search.'%');
-            });
+            $query->search($search);
         }
 
         $users = ManualPaginator::fromQuery(
@@ -88,6 +85,10 @@ class UserController extends Controller
         Gate::authorize('create', User::class);
 
         User::create($request->validated());
+
+        if ($request->input('after_create') === 'create_another') {
+            return redirect()->route('user.create')->with('success', 'User berhasil ditambahkan.');
+        }
 
         return redirect()->route('user.index')->with('success', 'User berhasil ditambahkan.');
     }

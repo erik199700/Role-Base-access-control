@@ -3,58 +3,57 @@
 @section('title', 'Edit User')
 
 @section('content')
-<div class="admin-form-page">
-  
+<div class="admin-form-page admin-standard-form-page">
 
-  <!-- PAGE HEADING -->
-  <div class="admin-form-heading">
-    <h2>Edit User</h2>
+  <div class="admin-breadcrumb">
+    <a href="{{ route('user.index') }}">User</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    <span>Edit</span>
   </div>
 
+  <div class="admin-form-heading">
+    <h2>Edit User</h2>
+    <p>Perbarui data pengguna dengan benar.</p>
+  </div>
 
-
- @if (auth()->user()->hasPermissionTo('edit-user'))
-    <!-- FORM CARD -->
+  @if (auth()->user()->hasPermissionTo('edit-user'))
   <form action="{{ route('user.update', $user) }}" method="POST">
     @csrf
     @method('PATCH')
 
     <div class="admin-form-card">
-
-      <!-- SECTION 1: INFORMASI PRIBADI -->
       <div class="admin-form-section">
-
-        <div class="admin-section-heading">
-          <div class="admin-section-icon">
-            <i class="bi bi-person"></i>
-          </div>
-
-          <div>
-            <h5>Informasi User</h5>
-            <p>Perbarui data pengguna dengan benar.</p>
-          </div>
-        </div>
-
         <div class="row g-3">
-
           <div class="col-md-6">
-            <label class="form-label" for="nama">
-              Nama User <span class="required">*</span>
-            </label>
-            <input type="text" name="name" value="{{ old('name', $user->name) }}" class="form-control @error('name') is-invalid @enderror" id="nama" placeholder="Masukkan nama user">
+            <label class="form-label" for="nama">Nama User <span class="required">*</span></label>
+            <input
+              type="text"
+              name="name"
+              value="{{ old('name', $user->name) }}"
+              class="form-control @error('name') is-invalid @enderror"
+              id="nama"
+              maxlength="255"
+              placeholder="Masukkan nama user"
+              required>
+            @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
           </div>
 
           <div class="col-md-6">
-            <label class="form-label" for="email">
-              Email <span class="required">*</span>
-            </label>
-            <input type="email" name="email" value="{{ old('email', $user->email) }}" class="form-control @error('email') is-invalid @enderror" id="email" placeholder="Masukkan email">
+            <label class="form-label" for="email">Email <span class="required">*</span></label>
+            <input
+              type="email"
+              name="email"
+              value="{{ old('email', $user->email) }}"
+              class="form-control @error('email') is-invalid @enderror"
+              id="email"
+              maxlength="255"
+              placeholder="Masukkan email"
+              required>
+            @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
           </div>
 
           <div class="col-md-6">
-            <label class="form-label" for="password">
-            Password Baru
-            </label>
+            <label class="form-label" for="password">Password Baru</label>
             <div class="password-input-control">
               <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" id="password" placeholder="Minimal 12 karakter">
               <button class="password-visibility-toggle" type="button" data-toggle-target="password"
@@ -62,12 +61,11 @@
                 <i class="bi bi-eye" aria-hidden="true"></i>
               </button>
             </div>
+            @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
           </div>
 
           <div class="col-md-6">
-            <label class="form-label" for="password-confirmation">
-            Konfirmasi Password Baru
-            </label>
+            <label class="form-label" for="password-confirmation">Konfirmasi Password Baru</label>
             <div class="password-input-control">
               <input type="password" name="password_confirmation" class="form-control @error('password_confirmation') is-invalid @enderror" id="password-confirmation" placeholder="Ulangi password baru">
               <button class="password-visibility-toggle" type="button" data-toggle-target="password-confirmation"
@@ -75,35 +73,24 @@
                 <i class="bi bi-eye" aria-hidden="true"></i>
               </button>
             </div>
+            @error('password_confirmation') <div class="invalid-feedback">{{ $message }}</div> @enderror
           </div>
-          
-
-
         </div>
-
       </div>
-
-
-
-      <!-- FORM FOOTER -->
-      <div class="admin-form-footer">
-
-        <a href="{{ route('user.index') }}" class="btn admin-btn-cancel text-decoration-none">
-          <i class="bi bi-arrow-left me-1"></i>
-          Kembali
-        </a>
-
-        <button type="submit" class="btn admin-btn-save">
-          <i class="bi bi-check-lg me-1"></i>
-          Update
-        </button>
-
-      </div>
-
     </div>
 
+    <div class="admin-form-footer d-flex flex-row flex-wrap align-items-center justify-content-start gap-2 p-0 bg-transparent border-0">
+      <button type="submit" class="btn admin-btn-save">
+        <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+        Update
+      </button>
+
+      <a href="{{ route('user.index') }}" class="btn admin-btn-cancel text-decoration-none">
+        Batal
+      </a>
+    </div>
   </form>
- @endif
+  @endif
 
 </div>
 @endsection

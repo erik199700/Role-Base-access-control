@@ -147,11 +147,11 @@
 
     /* Kartu registrasi */
     .auth-card {
-      padding: 30px 28px;
+      padding: 22px;
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 12px;
       background: var(--surface);
-      box-shadow: var(--card-shadow);
+      box-shadow: none;
       transition: background-color var(--transition), border-color var(--transition);
     }
 
@@ -217,9 +217,9 @@
 
     .field-label {
       display: block;
-      margin: 0 0 6px;
+      margin: 0 0 8px;
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
     }
 
@@ -227,10 +227,10 @@
       position: relative;
       display: flex;
       align-items: center;
-      height: 40px;
+      height: 42px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--page-bg);
+      border-radius: 8px;
+      background: var(--surface);
       transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
     }
 
@@ -266,7 +266,7 @@
       background: transparent;
       color: var(--text);
       font: inherit;
-      font-size: 13px;
+      font-size: 12px;
     }
 
     .input-box input::placeholder {
@@ -337,17 +337,17 @@
     /* Tombol Submit */
     .btn-submit {
       width: 100%;
-      height: 40px;
+      height: 39px;
       margin-top: 6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       border: 1px solid var(--accent);
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--accent);
       color: var(--on-accent);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       transition: background-color var(--transition), border-color var(--transition), transform 120ms ease;
@@ -425,8 +425,8 @@
       }
 
       .auth-card {
-        padding: 24px 20px;
-        border-radius: 14px;
+        padding: 20px 16px;
+        border-radius: 12px;
       }
     }
 

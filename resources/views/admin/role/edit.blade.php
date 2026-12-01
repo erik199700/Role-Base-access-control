@@ -3,78 +3,59 @@
 @section('title', 'Edit Role')
 
 @section('content')
-<div class="admin-form-page">
-  
+<div class="admin-form-page admin-standard-form-page">
 
-  <!-- PAGE HEADING -->
+  <div class="admin-breadcrumb">
+    <a href="{{ route('role.index') }}">Role</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    <span>Edit</span>
+  </div>
+
   <div class="admin-form-heading">
     <h2>Edit Role</h2>
     <p>Slug role tetap sama saat nama diperbarui.</p>
   </div>
 
-
-
-  <!-- FORM CARD -->
   @if (auth()->user()->hasPermissionTo('edit-role'))
-    <form action="{{ route('role.update', $role->slug) }}" method="POST">
+  <form action="{{ route('role.update', $role->slug) }}" method="POST">
     @csrf
     @method('PATCH')
 
     <div class="admin-form-card">
-
-      <!-- SECTION 1: INFORMASI PRIBADI -->
       <div class="admin-form-section">
-
-        <div class="admin-section-heading">
-          <div class="admin-section-icon">
-            <i class="bi bi-person"></i>
-          </div>
-
-          <div>
-            <h5>Informasi Role</h5>
-            <p>Perbarui nama role dengan benar.</p>
-          </div>
-        </div>
-
         <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="roleName">Nama Role <span class="required">*</span></label>
+            <input
+              type="text"
+              name="nama"
+              value="{{ old('nama', $role->nama) }}"
+              class="form-control @error('nama') is-invalid @enderror"
+              id="roleName"
+              maxlength="100"
+              placeholder="Masukkan nama role"
+              required>
+            @error('nama') <div class="invalid-feedback">{{ $message }}</div> @enderror
+          </div>
 
           <div class="col-md-6">
-            <label class="form-label" for="roleName">
-              Nama Role <span class="required">*</span>
-            </label>
-            <input type="text" name="nama" value="{{ $role->nama }}" class="form-control @error('nama') is-invalid @enderror" id="roleName" placeholder="Masukkan nama role">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label" for="slug">
-              Slug <span class="required">*</span>
-            </label>
+            <label class="form-label" for="slug">Slug <span class="required">*</span></label>
             <input type="text" id="slug" value="{{ $role->slug }}" name="slug" class="form-control" placeholder="otomatis-terisi" disabled>
           </div>
-
-
         </div>
-
       </div>
-
-
-
-      <!-- FORM FOOTER -->
-      <div class="admin-form-footer">
-
-        <a href="{{ route('role.index') }}" class="btn admin-btn-cancel text-decoration-none">
-          <i class="bi bi-arrow-left me-1"></i>
-          Kembali
-        </a>
-
-        <button type="submit" class="btn admin-btn-save">
-          <i class="bi bi-check-lg me-1"></i>
-          Update
-        </button>
-
-      </div>
-
     </div>
 
+    <div class="admin-form-footer d-flex flex-row flex-wrap align-items-center justify-content-start gap-2 p-0 bg-transparent border-0">
+      <button type="submit" class="btn admin-btn-save">
+        <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+        Update
+      </button>
+
+      <a href="{{ route('role.index') }}" class="btn admin-btn-cancel text-decoration-none">
+        Batal
+      </a>
+    </div>
   </form>
   @endif
 

@@ -26,4 +26,24 @@ class RoleManagementTest extends TestCase
             'slug' => 'petugas-akademik',
         ]);
     }
+
+    public function test_admin_can_create_a_role_and_return_to_the_create_form(): void
+    {
+        $adminRole = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
+        $admin = User::factory()->create();
+        $admin->assignRole($adminRole);
+
+        $this->actingAs($admin)
+            ->post(route('role.store'), [
+                'nama' => 'Petugas Perpustakaan',
+                'after_create' => 'create_another',
+            ])
+            ->assertRedirect(route('role.create'))
+            ->assertSessionHas('success', 'Role berhasil ditambahkan.');
+
+        $this->assertDatabaseHas('roles', [
+            'nama' => 'Petugas Perpustakaan',
+            'slug' => 'petugas-perpustakaan',
+        ]);
+    }
 }

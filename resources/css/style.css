@@ -1470,8 +1470,9 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      flex: 1 1 320px;
-      max-width: 440px;
+      flex: 0 1 205px;
+      width: 100%;
+      max-width: 205px;
       min-width: 0;
       padding: 0;
       border: 0;
@@ -1506,7 +1507,7 @@
     .admin-search > i {
       position: absolute;
       z-index: 1;
-      left: 15px;
+      left: 13px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted);
@@ -1515,11 +1516,11 @@
 
     .admin-search input {
       width: 100%;
-      height: 44px;
-      padding: 8px 46px 8px 42px;
-      border: 1px solid #e7e5ef;
-      border-radius: 22px;
-      background: #fff;
+      height: 38px;
+      padding: 8px 40px 8px 38px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
       color: var(--text);
       font-size: 13px;
       outline: none;
@@ -1528,9 +1529,14 @@
         box-shadow var(--transition);
     }
 
-    :root[data-theme="dark"] .admin-search input {
-      background: var(--search-bg);
-      border-color: #3a3b45;
+    .admin-search input:focus {
+      border-color: var(--accent);
+      box-shadow: var(--focus-ring);
+    }
+
+    .admin-search input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.75;
     }
 
     .admin-search-clear:focus-visible {
@@ -2079,7 +2085,7 @@
 
      .admin-search-form {
        max-width: none;
-       flex-basis: 100%;
+       flex: 1 1 100%;
      }
 
       .admin-search {
@@ -2389,6 +2395,23 @@
       border-color: var(--border);
     }
 
+    .admin-standard-form-page .admin-form-heading {
+      margin-bottom: 18px;
+    }
+
+    .admin-standard-form-page .admin-form-card {
+      margin-bottom: 14px;
+    }
+
+    .admin-standard-form-page .admin-form-section {
+      padding: 16px;
+    }
+
+    .admin-standard-form-page .form-control:focus,
+    .admin-standard-form-page .form-select:focus {
+      box-shadow: var(--focus-ring);
+    }
+
     .admin-btn-cancel:hover {
       background-color: var(--surface);
       border-color: var(--border);
@@ -2428,6 +2451,16 @@
 
       .admin-form-footer .btn {
         width: 100%;
+      }
+
+      .admin-standard-form-page .admin-form-footer {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .admin-standard-form-page .admin-form-footer .btn {
+        width: auto;
       }
     }
 

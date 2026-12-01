@@ -30,6 +30,24 @@ class UserManagementTest extends TestCase
         $this->assertTrue(Hash::check('Strong@123Ab', $user->password));
     }
 
+    public function test_admin_can_create_a_user_and_return_to_the_create_form(): void
+    {
+        $admin = $this->createAdmin();
+
+        $this->actingAs($admin)
+            ->post(route('user.store'), [
+                'name' => 'Pengguna Berikutnya',
+                'email' => 'pengguna.berikutnya@example.test',
+                'password' => 'Strong@123Ab',
+                'password_confirmation' => 'Strong@123Ab',
+                'after_create' => 'create_another',
+            ])
+            ->assertRedirect(route('user.create'))
+            ->assertSessionHas('success', 'User berhasil ditambahkan.');
+
+        $this->assertDatabaseHas('users', ['email' => 'pengguna.berikutnya@example.test']);
+    }
+
     public function test_admin_can_update_a_user_without_changing_omitted_password(): void
     {
         $admin = $this->createAdmin();

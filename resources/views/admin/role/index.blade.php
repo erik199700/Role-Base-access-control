@@ -73,7 +73,7 @@
           @php
             $canManagePermissions = $userPermissions->contains('role-edit-permission');
             $canEditRole = $userPermissions->contains('edit-role');
-            $canDeleteRole = $userPermissions->contains('delete-role') && $role->slug !== 'admin';
+            $canDeleteRole = $isAdmin && $role->slug !== 'admin';
           @endphp
           <tr>
             <td class="admin-table-index">{{ $roles->firstItem() + $loop->index }}</td>

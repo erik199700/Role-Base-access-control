@@ -58,10 +58,7 @@ class RoleController extends Controller
         }
 
         if ($search !== '') {
-            $query->where(function (Builder $query) use ($search): void {
-                $query->where('nama', 'like', $search.'%')
-                    ->orWhere('slug', 'like', $search.'%');
-            });
+           $query->search($search);
         }
 
         $roles = ManualPaginator::fromQuery(
@@ -100,6 +97,10 @@ class RoleController extends Controller
         Gate::authorize('create', Role::class);
 
         Role::create($request->validated());
+
+        if ($request->input('after_create') === 'create_another') {
+            return redirect()->route('role.create')->with('success', 'Role berhasil ditambahkan.');
+        }
 
         return redirect()->route('role.index')->with('success', 'Role berhasil ditambahkan.');
     }

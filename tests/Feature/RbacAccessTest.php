@@ -148,6 +148,36 @@ class RbacAccessTest extends TestCase
         );
     }
 
+    public function test_admin_can_create_a_permission_and_return_to_the_create_form(): void
+    {
+        $adminRole = Role::create([
+            'nama' => 'Admin',
+            'slug' => 'admin',
+        ]);
+        $createPermission = Permission::create([
+            'nama' => 'Create Permission',
+            'slug' => 'create-permission',
+            'modul' => 'Permission',
+        ]);
+        $adminRole->givePermissionTo($createPermission);
+        $admin = User::factory()->create();
+        $admin->assignRole($adminRole);
+
+        $this->actingAs($admin)
+            ->post(route('permission.store'), [
+                'nama' => 'Export Attendance',
+                'modul' => 'Attendance',
+                'after_create' => 'create_another',
+            ])
+            ->assertRedirect(route('permission.create'))
+            ->assertSessionHas('success', 'Permission berhasil ditambahkan.');
+
+        $this->assertDatabaseHas('permissions', [
+            'nama' => 'Export Attendance',
+            'slug' => 'export-attendance',
+        ]);
+    }
+
     public function test_non_admin_cannot_create_permission_even_when_they_have_permission(): void
     {
         $createPermission = Permission::create([
@@ -1292,6 +1322,33 @@ class RbacAccessTest extends TestCase
         $this->assertDatabaseMissing('roles', [
             'id' => $targetRole->id,
         ]);
+    }
+
+    public function test_admin_can_see_delete_action_without_a_delete_role_permission_record(): void
+    {
+        $adminRole = Role::create([
+            'nama' => 'Admin',
+            'slug' => 'admin',
+        ]);
+        $admin = User::factory()->create();
+        $admin->assignRole($adminRole);
+        $targetRole = Role::create([
+            'nama' => 'Mahasiswa',
+            'slug' => 'mahasiswa',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('role.index'))
+            ->assertOk()
+            ->assertSee('Hapus role Mahasiswa')
+            ->assertDontSee('Hapus role Admin');
+
+        $this->actingAs($admin)
+            ->delete(route('role.destroy', $targetRole))
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Role berhasil dihapus.');
+
+        $this->assertDatabaseMissing('roles', ['id' => $targetRole->id]);
     }
 
     public function test_role_in_use_by_a_user_can_be_deleted_and_detached(): void

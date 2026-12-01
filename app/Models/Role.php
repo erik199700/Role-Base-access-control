@@ -4,13 +4,23 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use App\Models\Concerns\HasSearch;
 
 class Role extends Model
 {
+    use HasSearch;
+
+    protected function getSearchableColumns(): array
+    {
+        return ['nama', 'slug'];
+    }
+
     protected $fillable = [
         'nama',
         'slug',
     ];
+
+   
 
     public function getRouteKeyName(): string
     {

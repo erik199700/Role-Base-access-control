@@ -3,85 +3,72 @@
 @section('title', 'Edit Permission')
 
 @section('content')
-<div class="admin-form-page">
+<div class="admin-form-page admin-standard-form-page">
+  <div class="admin-breadcrumb">
+    <a href="{{ route('permission.index') }}">Permission</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    <span>Edit</span>
+  </div>
 
-
-  <!-- PAGE HEADING -->
   <div class="admin-form-heading">
     <h2>Edit Permission</h2>
     <p>Slug permission dibuat otomatis berdasarkan nama.</p>
   </div>
 
-
-
-  <!-- FORM CARD -->
   @if (auth()->user()->hasPermissionTo('edit-permission'))
-    <form action="{{ route('permission.update', $permission->slug) }}" method="POST">
+  <form action="{{ route('permission.update', $permission->slug) }}" method="POST">
     @csrf
     @method('PATCH')
 
     <div class="admin-form-card">
-
-      <!-- SECTION 1: INFORMASI PRIBADI -->
       <div class="admin-form-section">
-
-        <div class="admin-section-heading">
-          <div class="admin-section-icon">
-            <i class="bi bi-person"></i>
-          </div>
-
-          <div>
-            <h5>Informasi Permission</h5>
-            <p>Slug akan diperbarui otomatis saat nama permission diubah.</p>
-          </div>
-        </div>
-
         <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="roleName">Nama Permission <span class="required">*</span></label>
+            <input
+              type="text"
+              name="nama"
+              value="{{ old('nama', $permission->nama) }}"
+              class="form-control @error('nama') is-invalid @enderror"
+              id="roleName"
+              maxlength="100"
+              placeholder="Masukkan nama permission"
+              required>
+            @error('nama') <div class="invalid-feedback">{{ $message }}</div> @enderror
+          </div>
 
           <div class="col-md-6">
-            <label class="form-label" for="roleName">
-              Nama Permission <span class="required">*</span>
-            </label>
-            <input type="text" name="nama" value="{{ old('nama', $permission->nama) }}" class="form-control @error('nama') is-invalid @enderror" id="roleName" placeholder="Masukkan nama permission">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label" for="slug">
-              Slug (otomatis)
-            </label>
+            <label class="form-label" for="slug">Slug (otomatis)</label>
             <input type="text" id="slug" value="{{ old('slug', $permission->slug) }}" name="slug" class="form-control" placeholder="otomatis-terisi" disabled>
           </div>
 
-          <div class="col-md-12">
-            <label class="form-label" for="modul">
-              Modul <span class="required">*</span>
-            </label>
-            <input type="text" name="modul" value="{{ old('modul', $permission->modul) }}" class="form-control @error('modul') is-invalid @enderror" id="modul" placeholder="Masukkan nama modul">
+          <div class="col-12">
+            <label class="form-label" for="modul">Modul <span class="required">*</span></label>
+            <input
+              type="text"
+              name="modul"
+              value="{{ old('modul', $permission->modul) }}"
+              class="form-control @error('modul') is-invalid @enderror"
+              id="modul"
+              maxlength="100"
+              placeholder="Masukkan nama modul"
+              required>
+            @error('modul') <div class="invalid-feedback">{{ $message }}</div> @enderror
           </div>
-
-
         </div>
-
       </div>
-
-
-
-      <!-- FORM FOOTER -->
-      <div class="admin-form-footer">
-
-        <a href="{{ route('permission.index') }}" class="btn admin-btn-cancel">
-          <i class="bi bi-arrow-left me-1"></i>
-          Kembali
-        </a>
-
-        <button type="submit" class="btn admin-btn-save">
-          <i class="bi bi-check-lg me-1"></i>
-          Update
-        </button>
-
-      </div>
-
     </div>
 
+    <div class="admin-form-footer d-flex flex-row flex-wrap align-items-center justify-content-start gap-2 p-0 bg-transparent border-0">
+      <button type="submit" class="btn admin-btn-save">
+        <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+        Update
+      </button>
+
+      <a href="{{ route('permission.index') }}" class="btn admin-btn-cancel text-decoration-none">
+        Batal
+      </a>
+    </div>
   </form>
   @endif
 
