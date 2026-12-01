@@ -2804,4 +2804,113 @@
     }
 }
 
+/* Metric cards inspired by the supplied reference */
+.dashboard-content-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+}
+
+.dashboard-welcome {
+    grid-column: 1 / -1;
+}
+
+.dashboard-summary .stat-card.dashboard-stat-card {
+    position: relative;
+    min-height: 158px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    overflow: hidden;
+    padding: 17px 20px 43px;
+}
+
+.dashboard-stat-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.dashboard-summary .dashboard-stat-card .stat-label {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dashboard-summary .dashboard-stat-card .stat-value {
+    z-index: 1;
+    margin: 6px 0 0;
+    color: var(--text);
+    font-size: clamp(26px, 2.4vw, 34px);
+    font-weight: 600;
+    letter-spacing: -1px;
+    line-height: 1.15;
+}
+
+.dashboard-summary .dashboard-stat-card .stat-icon {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+    border-radius: 9px;
+    font-size: 15px;
+}
+
+.dashboard-stat-card.users {
+    --stat-color: var(--chart-users);
+}
+
+.dashboard-stat-card.roles {
+    --stat-color: var(--chart-roles);
+}
+
+.dashboard-stat-card.permissions {
+    --stat-color: var(--chart-permissions);
+}
+
+.dashboard-stat-sparkline {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 44px;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.dashboard-stat-sparkline .sparkline-area {
+    fill: color-mix(in srgb, var(--stat-color) 12%, transparent);
+}
+
+.dashboard-stat-sparkline .sparkline-line {
+    fill: none;
+    stroke: var(--stat-color);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
+@media (max-width: 575.98px) {
+    .dashboard-summary {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+    }
+
+    .dashboard-welcome {
+        grid-column: auto;
+    }
+
+    .dashboard-summary .stat-card.dashboard-stat-card {
+        min-height: 145px;
+    }
+}
+
     /* role user card  */
