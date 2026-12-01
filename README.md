@@ -1,4 +1,4 @@
-# E-Absensi RBAC
+# RBAC 
 
 Aplikasi Laravel untuk autentikasi dan pengelolaan pengguna, role, serta permission. Dashboard saat ini masih berupa halaman ringkasan.
 
