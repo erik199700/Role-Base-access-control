@@ -111,15 +111,4 @@ php artisan test
 
 Test menggunakan `RefreshDatabase` dan akan menghapus serta membuat ulang tabel pada database yang dikonfigurasi untuk PHPUnit. Jangan arahkan PHPUnit ke database berisi data aplikasi.
 
-## Konfigurasi dan keamanan
 
-- Jangan commit file konfigurasi lokal atau kredensial. `.env` dan variasi seperti `.env.local` serta `.env.testing` dikecualikan melalui `.gitignore`; hanya `.env.example` yang boleh masuk repository. Jangan masukkan `APP_KEY`, password admin, atau kredensial database ke file yang dilacak Git.
-- Sebelum push pertama, periksa file yang akan di-commit dan pastikan `.env` terabaikan:
-
-  ```powershell
-  git status --short
-  git check-ignore -v .env
-  ```
-
-- Database SQLite lokal, dependency `vendor` dan `node_modules`, serta hasil build Vite juga dikecualikan melalui aturan `.gitignore`.
-- Untuk deployment, gunakan `APP_ENV=production`, `APP_DEBUG=false`, application key yang valid, serta kredensial database yang aman.
