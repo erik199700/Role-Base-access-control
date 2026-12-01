@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\Seting\ProfileUpdateRequest;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+
+class UserSetingController extends Controller
+{
+    public function edit(Request $request): View
+    {
+        Gate::authorize('editProfile', $request->user());
+
+        return view('admin.seting.profile');
+    }
+
+    public function update(ProfileUpdateRequest $request): RedirectResponse
+    {
+        $validated = $request->validated();
+        unset($validated['current_password']);
+
+        if (! $request->filled('password')) {
+            unset($validated['password']);
+        }
+
+        $user = $request->user();
+        $user->fill($validated);
+
+        if (! $user->isDirty()) {
+            return redirect()
+                ->route('user.setings')
+                ->with('warning', 'Tidak ada perubahan data profil untuk disimpan.');
+        }
+
+        $user->save();
+
+        return redirect()
+            ->route('user.setings')
+            ->with('success', 'Pengaturan profil berhasil diperbarui.');
+    }
+}

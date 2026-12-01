@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
+
+#[Fillable(['name', 'email', 'password'])]
+#[Hidden(['password', 'remember_token'])]
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'user_roles', 'user_id', 'role_id');
+    }
+
+    /** Tambahkan role tanpa menghapus role lain yang sudah dimiliki. */
+    public function assignRole(Role|string $role): void
+    {
+        $roleModel = $role instanceof Role
+            ? $role
+            : Role::where('slug', $role)->firstOrFail();
+
+        $this->roles()->syncWithoutDetaching([$roleModel->id]);
+        $this->unsetRelation('roles');
+    }
+
+    /** Hapus hubungan role tanpa menghapus data role. */
+    public function removeRole(Role|string $role): void
+    {
+        $roleModel = $role instanceof Role
+            ? $role
+            : Role::where('slug', $role)->firstOrFail();
+
+        $this->roles()->detach($roleModel->id);
+        $this->unsetRelation('roles');
+    }
+
+    public function syncRoles(array $roleIds): void
+    {
+        $this->roles()->sync($roleIds);
+        $this->unsetRelation('roles');
+    }
+
+    /** Periksa role dari relasi yang sudah dimuat atau gunakan query terarah. */
+    public function hasRole(string $role): bool
+    {
+        if (
+            $this->relationLoaded('roles')
+            && $this->roles->every(
+                fn (Role $loadedRole): bool => array_key_exists('slug', $loadedRole->getAttributes())
+            )
+        ) {
+            // Gunakan relasi eager-loaded agar pemeriksaan berulang tidak membuat query.
+            return $this->roles->contains('slug', $role);
+        }
+
+        return $this->roles()
+            ->where('slug', $role)
+            ->exists();
+    }
+
+    /** Admin melewati pemeriksaan permission; pengguna lain mewarisinya dari role. */
+    public function hasPermissionTo(string $permission): bool
+    {
+        if ($this->hasRole('admin')) {
+            return true;
+        }
+
+        if (
+            $this->relationLoaded('roles')
+            && $this->roles->every(
+                fn (Role $role): bool => $role->relationLoaded('permissions')
+                    && $role->permissions->every(
+                        fn (Permission $loadedPermission): bool => array_key_exists(
+                            'slug',
+                            $loadedPermission->getAttributes()
+                        )
+                    )
+            )
+        ) {
+            return $this->roles->contains(
+                fn (Role $role): bool => $role->permissions->contains('slug', $permission)
+            );
+        }
+
+        return $this->roles()
+            ->whereHas('permissions', function ($query) use ($permission): void {
+                $query->where('slug', $permission);
+            })
+            ->exists();
+    }
+
+    public function getPermissionSlugs(): Collection
+    {
+        if ($this->hasRole('admin')) {
+            return Permission::query()->orderBy('slug')->pluck('slug');
+        }
+
+        return Permission::query()
+            ->whereHas('roles.users', function ($users): void {
+                $users->whereKey($this->getKey());
+            })
+            // Ambil permission yang diwarisi pengguna dalam satu query.
+            ->distinct()
+            ->orderBy('slug')
+            ->pluck('slug');
+    }
+}

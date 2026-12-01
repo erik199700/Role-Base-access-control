@@ -1,0 +1,120 @@
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.custom-toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 270px;
+  padding: 11px 12px;
+  overflow: hidden;
+  background: var(--toast-bg, var(--surface, #fff));
+  border: 1px solid var(--toast-border, var(--border, #eeeef2));
+  border-radius: 9px;
+  box-shadow: var(--toast-shadow, 0 4px 15px rgb(0 0 0 / 8%));
+  animation: toastIn .25s ease forwards;
+}
+
+.toast-icon {
+  flex: 0 0 auto;
+}
+
+.toast-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.toast-content strong,
+.toast-content span {
+  display: block;
+}
+
+.toast-content strong {
+  color: var(--toast-title, var(--text, #252333));
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.toast-content span {
+  overflow-wrap: anywhere;
+  color: var(--toast-message, var(--text-muted, #777586));
+  font-size: 11px;
+}
+
+.toast-close {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--toast-close, var(--text-muted, #9995a5));
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--toast-progress, var(--accent, #7c3aed));
+  transform-origin: left;
+  animation: toastProgress 5s linear forwards;
+}
+
+.success .toast-icon {
+  color: #16a34a;
+}
+
+.error .toast-icon {
+  color: #ef4444;
+}
+
+.warning .toast-icon {
+  color: #f59e0b;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastOut {
+  to {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+
+@keyframes toastProgress {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .toast-container {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+  }
+
+  .custom-toast {
+    width: 100%;
+  }
+}

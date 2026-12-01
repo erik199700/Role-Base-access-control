@@ -1,0 +1,82 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class UserManagementTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_can_create_a_user(): void
+    {
+        $admin = $this->createAdmin();
+
+        $this->actingAs($admin)
+            ->post(route('user.store'), [
+                'name' => 'Pengguna Baru',
+                'email' => 'pengguna.baru@example.test',
+                'password' => 'Strong@123Ab',
+                'password_confirmation' => 'Strong@123Ab',
+            ])
+            ->assertRedirect(route('user.index'));
+
+        $user = User::where('email', 'pengguna.baru@example.test')->firstOrFail();
+        $this->assertSame('Pengguna Baru', $user->name);
+        $this->assertTrue(Hash::check('Strong@123Ab', $user->password));
+    }
+
+    public function test_admin_can_update_a_user_without_changing_omitted_password(): void
+    {
+        $admin = $this->createAdmin();
+        $user = User::factory()->create([
+            'name' => 'Nama Lama',
+            'email' => 'nama.lama@example.test',
+            'password' => 'OldPassword123!',
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('user.update', $user), [
+                'name' => 'Nama Baru',
+                'email' => 'nama.baru@example.test',
+            ])
+            ->assertRedirect(route('user.index'));
+
+        $user->refresh();
+        $this->assertSame('Nama Baru', $user->name);
+        $this->assertSame('nama.baru@example.test', $user->email);
+        $this->assertTrue(Hash::check('OldPassword123!', $user->password));
+    }
+
+    public function test_admin_can_delete_a_user_and_remove_their_role_links(): void
+    {
+        $admin = $this->createAdmin();
+        $role = Role::create(['nama' => 'Mahasiswa', 'slug' => 'mahasiswa']);
+        $user = User::factory()->create();
+        $user->assignRole($role);
+
+        $this->actingAs($admin)
+            ->delete(route('user.destroy', $user))
+            ->assertRedirect()
+            ->assertSessionHas('success', 'User berhasil dihapus.');
+
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        $this->assertDatabaseMissing('user_roles', [
+            'user_id' => $user->id,
+            'role_id' => $role->id,
+        ]);
+    }
+
+    private function createAdmin(): User
+    {
+        $role = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
+        $admin = User::factory()->create();
+        $admin->assignRole($role);
+
+        return $admin;
+    }
+}
