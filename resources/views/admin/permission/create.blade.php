@@ -5,7 +5,7 @@
 @section('content')
 <div class="admin-form-page admin-standard-form-page">
   <div class="admin-breadcrumb">
-    <a href="{{ route('permission.index') }}">Permission</a>
+    <a href="{{ route('admin.permission.index') }}">Permission</a>
     <i class="bi bi-chevron-right" aria-hidden="true"></i>
     <span>Tambah</span>
   </div>
@@ -16,7 +16,7 @@
   </div>
 
   @if (auth()->user()->hasPermissionTo('create-permission'))
-  <form action="{{ route('permission.store') }}" method="POST">
+  <form action="{{ route('admin.permission.store') }}" method="POST">
     @csrf
 
     <div class="admin-form-card">
@@ -68,7 +68,7 @@
         Tambah &amp; buat lagi
       </button>
 
-      <a href="{{ route('permission.index') }}" class="btn admin-btn-cancel text-decoration-none">
+      <a href="{{ route('admin.permission.index') }}" class="btn admin-btn-cancel text-decoration-none">
         Batal
       </a>
     </div>

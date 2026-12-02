@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,6 +18,11 @@ class RegistrationTest extends TestCase
             'nama' => 'Mahasiswa',
             'slug' => 'mahasiswa',
         ]);
+        $mahasiswaRole->givePermissionTo(Permission::create([
+            'nama' => 'View Mahasiswa Dashboard',
+            'modul' => 'app',
+            'slug' => 'view-mahasiswa-dashboard',
+        ]));
         $adminRole = Role::create([
             'nama' => 'Admin',
             'slug' => 'admin',
@@ -47,9 +53,9 @@ class RegistrationTest extends TestCase
         $this->post(route('login.store'), [
             'email' => 'mahasiswa.baru@example.test',
             'password' => 'Strong@123Ab',
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('mahasiswa.dashboard'));
 
-        $this->get(route('dashboard'))->assertOk();
+        $this->get(route('mahasiswa.dashboard'))->assertOk();
     }
 
     public function test_registration_does_not_create_user_when_mahasiswa_role_is_missing(): void

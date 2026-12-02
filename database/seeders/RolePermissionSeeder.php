@@ -14,6 +14,12 @@ class RolePermissionSeeder extends Seeder
     public function run(): void
     {
         $admin = Role::where('slug', 'admin')->firstOrFail();
+        $dosenDashboard = Permission::where('slug', 'view-dosen-dashboard')->firstOrFail();
+        $mahasiswaDashboard = Permission::where('slug', 'view-mahasiswa-dashboard')->firstOrFail();
+
+        Role::where('slug', 'dosen')->firstOrFail()->givePermissionTo($dosenDashboard);
+        Role::where('slug', 'mahasiswa')->firstOrFail()->givePermissionTo($mahasiswaDashboard);
+
         // Admin memiliki seluruh permission sistem.
         $admin->permissions()->sync(Permission::pluck('id')->toArray());
 

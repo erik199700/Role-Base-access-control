@@ -72,7 +72,7 @@ class UserPolicy
     public function editProfile(User $user, User $profile): bool
     {
         return $user->is($profile)
-            && $user->hasPermissionTo('seting-profiles');
+            && $user->hasPermissionTo('setting-profiles');
     }
 
     public function updateProfile(User $user, User $profile): bool

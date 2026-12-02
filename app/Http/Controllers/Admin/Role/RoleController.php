@@ -99,10 +99,10 @@ class RoleController extends Controller
         Role::create($request->validated());
 
         if ($request->input('after_create') === 'create_another') {
-            return redirect()->route('role.create')->with('success', 'Role berhasil ditambahkan.');
+            return redirect()->route('admin.role.create')->with('success', 'Role berhasil ditambahkan.');
         }
 
-        return redirect()->route('role.index')->with('success', 'Role berhasil ditambahkan.');
+        return redirect()->route('admin.role.index')->with('success', 'Role berhasil ditambahkan.');
     }
 
     /**
@@ -124,7 +124,7 @@ class RoleController extends Controller
 
         $role->update($request->validated());
 
-        return redirect()->route('role.index')->with('success', 'Role berhasil diperbarui.');
+        return redirect()->route('admin.role.index')->with('success', 'Role berhasil diperbarui.');
     }
 
     /**
@@ -166,6 +166,6 @@ class RoleController extends Controller
             $role->syncPermissions($validated['permissions'] ?? []);
         });
 
-        return redirect()->route('role.index')->with('success', 'Permission role berhasil diperbarui.');
+        return redirect()->route('admin.role.index')->with('success', 'Permission role berhasil diperbarui.');
     }
 }

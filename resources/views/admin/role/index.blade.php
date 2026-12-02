@@ -14,13 +14,13 @@
   <div class="admin-toolbar">
 
     <x-admin.table-search
-      :action="route('role.index')"
+      :action="route('admin.role.index')"
       :search="$search"
       input-id="roleSearch"
       label="Cari role"
       placeholder="Nama role atau slug..." />
     @if ($isAdmin)
-    <a href="{{ route('role.create') }}" class="admin-create-btn text-decoration-none">
+    <a href="{{ route('admin.role.create') }}" class="admin-create-btn text-decoration-none">
       Tambah Role
     </a>
     @endif
@@ -94,7 +94,7 @@
                     icon="bi-shield-lock"
                     :label="'Atur permission role ' . $role->nama"
                     text="Atur permission"
-                    :href="route('role.permissions.edit', $role->slug)" />
+                    :href="route('admin.role.permissions.edit', $role->slug)" />
                 @endif
 
                 @if ($canEditRole)
@@ -103,7 +103,7 @@
                     icon="bi-pencil-square"
                     :label="'Edit role ' . $role->nama"
                     text="Edit"
-                    :href="route('role.edit', $role->slug)" />
+                    :href="route('admin.role.edit', $role->slug)" />
                 @endif
 
                 @if ($canDeleteRole)
@@ -112,7 +112,7 @@
                     icon="bi-trash3"
                     :label="'Hapus role ' . $role->nama"
                     text="Hapus"
-                    :form-action="route('role.destroy', $role->slug)"
+                    :form-action="route('admin.role.destroy', $role->slug)"
                     confirm="Role ini akan dilepaskan dari semua user dan permission terkait."
                     :confirm-name="$role->nama"
                     confirm-entity="role" />

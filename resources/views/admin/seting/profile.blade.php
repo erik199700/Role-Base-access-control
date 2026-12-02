@@ -10,7 +10,7 @@
     <p>Kelola informasi profil dan keamanan akun Anda.</p>
   </div>
 
-  <form action="{{ route('user.setings.update') }}" method="POST">
+  <form action="{{ route($routePrefix . '.update.profile') }}" method="POST">
     @csrf
     @method('PATCH')
 
@@ -104,7 +104,7 @@
       </section>
 
       <div class="admin-form-footer">
-        <a href="{{ route('dashboard') }}" class="btn admin-btn-cancel text-decoration-none">
+        <a href="{{ route($routePrefix . '.dashboard') }}" class="btn admin-btn-cancel text-decoration-none">
           <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
           Kembali
         </a>

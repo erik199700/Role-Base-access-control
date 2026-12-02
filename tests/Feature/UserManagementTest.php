@@ -17,13 +17,13 @@ class UserManagementTest extends TestCase
         $admin = $this->createAdmin();
 
         $this->actingAs($admin)
-            ->post(route('user.store'), [
+            ->post(route('admin.user.store'), [
                 'name' => 'Pengguna Baru',
                 'email' => 'pengguna.baru@example.test',
                 'password' => 'Strong@123Ab',
                 'password_confirmation' => 'Strong@123Ab',
             ])
-            ->assertRedirect(route('user.index'));
+            ->assertRedirect(route('admin.user.index'));
 
         $user = User::where('email', 'pengguna.baru@example.test')->firstOrFail();
         $this->assertSame('Pengguna Baru', $user->name);
@@ -35,14 +35,14 @@ class UserManagementTest extends TestCase
         $admin = $this->createAdmin();
 
         $this->actingAs($admin)
-            ->post(route('user.store'), [
+            ->post(route('admin.user.store'), [
                 'name' => 'Pengguna Berikutnya',
                 'email' => 'pengguna.berikutnya@example.test',
                 'password' => 'Strong@123Ab',
                 'password_confirmation' => 'Strong@123Ab',
                 'after_create' => 'create_another',
             ])
-            ->assertRedirect(route('user.create'))
+            ->assertRedirect(route('admin.user.create'))
             ->assertSessionHas('success', 'User berhasil ditambahkan.');
 
         $this->assertDatabaseHas('users', ['email' => 'pengguna.berikutnya@example.test']);
@@ -58,11 +58,11 @@ class UserManagementTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->patch(route('user.update', $user), [
+            ->patch(route('admin.user.update', $user), [
                 'name' => 'Nama Baru',
                 'email' => 'nama.baru@example.test',
             ])
-            ->assertRedirect(route('user.index'));
+            ->assertRedirect(route('admin.user.index'));
 
         $user->refresh();
         $this->assertSame('Nama Baru', $user->name);
@@ -78,7 +78,7 @@ class UserManagementTest extends TestCase
         $user->assignRole($role);
 
         $this->actingAs($admin)
-            ->delete(route('user.destroy', $user))
+            ->delete(route('admin.user.destroy', $user))
             ->assertRedirect()
             ->assertSessionHas('success', 'User berhasil dihapus.');
 

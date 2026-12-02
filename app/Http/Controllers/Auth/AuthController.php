@@ -51,7 +51,10 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'))->with('success', 'login berhasil');
+        $user = Auth::user();
+        abort_unless($user instanceof User, 403, 'Pengguna yang login tidak valid.');
+
+        return redirect()->route($user->getDashboardRouteName())->with('success', 'login berhasil');
     }
 
     public function logout(Request $request): RedirectResponse

@@ -87,10 +87,10 @@ class UserController extends Controller
         User::create($request->validated());
 
         if ($request->input('after_create') === 'create_another') {
-            return redirect()->route('user.create')->with('success', 'User berhasil ditambahkan.');
+            return redirect()->route('admin.user.create')->with('success', 'User berhasil ditambahkan.');
         }
 
-        return redirect()->route('user.index')->with('success', 'User berhasil ditambahkan.');
+        return redirect()->route('admin.user.index')->with('success', 'User berhasil ditambahkan.');
     }
 
     public function edit(User $user): View
@@ -112,7 +112,7 @@ class UserController extends Controller
 
         $user->update($validated);
 
-        return redirect()->route('user.index')->with('success', 'User berhasil diperbarui.');
+        return redirect()->route('admin.user.index')->with('success', 'User berhasil diperbarui.');
     }
 
     public function destroy(Request $request, User $user): RedirectResponse
@@ -160,6 +160,6 @@ class UserController extends Controller
             $user->syncRoles($roles);
         });
 
-        return redirect()->route('user.index')->with('success', 'Role user berhasil diperbarui.');
+        return redirect()->route('admin.user.index')->with('success', 'Role user berhasil diperbarui.');
     }
 }

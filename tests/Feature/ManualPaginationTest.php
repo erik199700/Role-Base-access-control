@@ -43,7 +43,7 @@ class ManualPaginationTest extends TestCase
         $this->actingAs($admin);
 
         $this->assertPaginatorPageTwo(
-            $this->get(route('user.index', [
+            $this->get(route('admin.user.index', [
                 'search' => 'Paginatable',
                 'sort' => 'email',
                 'direction' => 'asc',
@@ -58,7 +58,7 @@ class ManualPaginationTest extends TestCase
         );
 
         $this->assertPaginatorPageTwo(
-            $this->get(route('role.index', [
+            $this->get(route('admin.role.index', [
                 'search' => 'Paginatable',
                 'sort' => 'slug',
                 'direction' => 'asc',
@@ -73,7 +73,7 @@ class ManualPaginationTest extends TestCase
         );
 
         $this->assertPaginatorPageTwo(
-            $this->get(route('permission.index', [
+            $this->get(route('admin.permission.index', [
                 'search' => 'Paginatable',
                 'sort' => 'slug',
                 'direction' => 'asc',
@@ -95,14 +95,14 @@ class ManualPaginationTest extends TestCase
         $admin->assignRole($adminRole);
 
         $this->actingAs($admin)
-            ->get(route('user.index', ['per_page' => 20]))
+            ->get(route('admin.user.index', ['per_page' => 20]))
             ->assertOk()
             ->assertViewHas('users', fn (LengthAwarePaginator $users): bool => $users->perPage() === 20);
 
-        $this->get(route('user.index', ['per_page' => 100]))
+        $this->get(route('admin.user.index', ['per_page' => 100]))
             ->assertSessionHasErrors(['per_page']);
 
-        $this->get(route('user.index', ['sort' => 'password']))
+        $this->get(route('admin.user.index', ['sort' => 'password']))
             ->assertSessionHasErrors(['sort']);
     }
 

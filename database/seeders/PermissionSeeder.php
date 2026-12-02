@@ -14,7 +14,9 @@ class PermissionSeeder extends Seeder
     {
         $permissions = [
             // modul aplikasi
-            ['nama' => 'view dashboard', 'modul' => 'app', 'slug' => 'view-dashboard'],
+            ['nama' => 'view admin dashboard', 'modul' => 'app', 'slug' => 'view-admin-dashboard'],
+            ['nama' => 'view dosen dashboard', 'modul' => 'app', 'slug' => 'view-dosen-dashboard'],
+            ['nama' => 'view mahasiswa dashboard', 'modul' => 'app', 'slug' => 'view-mahasiswa-dashboard'],
 
             // Modul User
             ['nama' => 'view user', 'modul' => 'user', 'slug' => 'view-user'],
@@ -23,7 +25,7 @@ class PermissionSeeder extends Seeder
             ['nama' => 'delete user', 'modul' => 'user', 'slug' => 'delete-user'],
             ['nama' => 'user edit role', 'modul' => 'user', 'slug' => 'user-edit-role'],
             ['nama' => 'user update role', 'modul' => 'user', 'slug' => 'user-update-role'],
-            ['nama' => 'setting profiles', 'modul' => 'user', 'slug' => 'seting-profiles'],
+            ['nama' => 'setting profiles', 'modul' => 'user', 'slug' => 'setting-profiles'],
             ['nama' => 'update profiles', 'modul' => 'user', 'slug' => 'update-profiles'],
 
             // Modul Role

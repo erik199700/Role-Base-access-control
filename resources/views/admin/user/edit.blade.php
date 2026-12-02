@@ -6,7 +6,7 @@
 <div class="admin-form-page admin-standard-form-page">
 
   <div class="admin-breadcrumb">
-    <a href="{{ route('user.index') }}">User</a>
+    <a href="{{ route('admin.user.index') }}">User</a>
     <i class="bi bi-chevron-right" aria-hidden="true"></i>
     <span>Edit</span>
   </div>
@@ -17,7 +17,7 @@
   </div>
 
   @if (auth()->user()->hasPermissionTo('edit-user'))
-  <form action="{{ route('user.update', $user) }}" method="POST">
+  <form action="{{ route('admin.user.update', $user) }}" method="POST">
     @csrf
     @method('PATCH')
 
@@ -85,7 +85,7 @@
         Update
       </button>
 
-      <a href="{{ route('user.index') }}" class="btn admin-btn-cancel text-decoration-none">
+      <a href="{{ route('admin.user.index') }}" class="btn admin-btn-cancel text-decoration-none">
         Batal
       </a>
     </div>

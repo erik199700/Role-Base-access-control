@@ -22,7 +22,7 @@ class RbacAccessTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->get(route('user.index'))
+            ->get(route('admin.user.index'))
             ->assertForbidden();
     }
 
@@ -54,7 +54,7 @@ class RbacAccessTest extends TestCase
         $user->assignRole($adminRole);
 
         $this->actingAs($user)
-            ->get(route('user.index'))
+            ->get(route('admin.user.index'))
             ->assertOk();
     }
     //  Tahap 3 — Menguji pemisahan Permission
@@ -86,7 +86,7 @@ class RbacAccessTest extends TestCase
         $actor->assignRole($role);
 
         $this->actingAs($actor)
-            ->delete(route('user.destroy', $target))
+            ->delete(route('admin.user.destroy', $target))
             ->assertForbidden();
 
         $this->assertDatabaseHas('users', [
@@ -131,8 +131,8 @@ class RbacAccessTest extends TestCase
         ];
 
         $this->actingAs($admin)
-            ->post(route('permission.store'), $permissionData)
-            ->assertRedirect(route('permission.index'));
+            ->post(route('admin.permission.store'), $permissionData)
+            ->assertRedirect(route('admin.permission.index'));
 
         $permission = Permission::where('slug', 'export-user')->first();
 
@@ -164,12 +164,12 @@ class RbacAccessTest extends TestCase
         $admin->assignRole($adminRole);
 
         $this->actingAs($admin)
-            ->post(route('permission.store'), [
+            ->post(route('admin.permission.store'), [
                 'nama' => 'Export Attendance',
                 'modul' => 'Attendance',
                 'after_create' => 'create_another',
             ])
-            ->assertRedirect(route('permission.create'))
+            ->assertRedirect(route('admin.permission.create'))
             ->assertSessionHas('success', 'Permission berhasil ditambahkan.');
 
         $this->assertDatabaseHas('permissions', [
@@ -203,7 +203,7 @@ class RbacAccessTest extends TestCase
         ];
 
         $this->actingAs($user)
-            ->post(route('permission.store'), $permissionData)
+            ->post(route('admin.permission.store'), $permissionData)
             ->assertForbidden();
 
         $this->assertDatabaseMissing('permissions', [
@@ -240,7 +240,7 @@ class RbacAccessTest extends TestCase
         $actor->assignRole($role);
 
         $this->actingAs($actor)
-            ->get(route('user.roles.edit', $target))
+            ->get(route('admin.user.roles.edit', $target))
             ->assertForbidden();
     }
     // 7 — Menguji keamanan endpoint updateRoles
@@ -273,7 +273,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($actor)
-            ->put(route('user.roles.update', $target), [
+            ->put(route('admin.user.roles.update', $target), [
                 'roles' => [$newRole->id],
             ])
             ->assertForbidden();
@@ -309,7 +309,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->put(route('user.roles.update', $admin), [
+            ->put(route('admin.user.roles.update', $admin), [
                 'roles' => [$mahasiswaRole->id],
             ])
             ->assertForbidden();
@@ -352,7 +352,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($actor)
-            ->put(route('user.roles.update', $target), [
+            ->put(route('admin.user.roles.update', $target), [
                 'roles' => [$mahasiswaRole->id],
             ])
             ->assertForbidden();
@@ -391,7 +391,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($actor)
-            ->put(route('user.roles.update', $target), [
+            ->put(route('admin.user.roles.update', $target), [
                 'roles' => [$adminRole->id],
             ])
             ->assertForbidden();
@@ -412,7 +412,7 @@ class RbacAccessTest extends TestCase
         $admin->assignRole($adminRole);
 
         $this->actingAs($admin)
-            ->get(route('role.index'))
+            ->get(route('admin.role.index'))
             ->assertOk();
     }
 
@@ -426,11 +426,11 @@ class RbacAccessTest extends TestCase
         $admin->assignRole($adminRole);
 
         $this->actingAs($admin)
-            ->put(route('role.update', $adminRole), [
+            ->put(route('admin.role.update', $adminRole), [
                 'nama' => 'Super Admin',
                 'slug' => 'superadmin',
             ])
-            ->assertRedirect(route('role.index'));
+            ->assertRedirect(route('admin.role.index'));
 
         $this->assertDatabaseHas('roles', [
             'id' => $adminRole->id,
@@ -456,11 +456,11 @@ class RbacAccessTest extends TestCase
         $adminRole->givePermissionTo($permission);
 
         $this->actingAs($admin)
-            ->patch(route('permission.update', $permission), [
+            ->patch(route('admin.permission.update', $permission), [
                 'nama' => 'See User',
                 'modul' => 'User',
             ])
-            ->assertRedirect(route('permission.index'));
+            ->assertRedirect(route('admin.permission.index'));
 
         $this->assertDatabaseHas('permissions', [
             'id' => $permission->id,
@@ -494,7 +494,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->patch(route('permission.update', $permission), [
+            ->patch(route('admin.permission.update', $permission), [
                 'nama' => 'New Name',
                 'modul' => 'User',
             ])
@@ -519,7 +519,7 @@ class RbacAccessTest extends TestCase
         $slug = str_repeat('a', 101);
 
         $this->actingAs($admin)
-            ->post(route('role.store'), [
+            ->post(route('admin.role.store'), [
                 'nama' => 'Role Panjang',
                 'slug' => $slug,
             ])
@@ -551,7 +551,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->put(route('user.roles.update', $user), [
+            ->put(route('admin.user.roles.update', $user), [
                 'roles' => [$adminRole->id],
             ])
             ->assertForbidden();
@@ -575,7 +575,7 @@ class RbacAccessTest extends TestCase
         User::factory()->create(['name' => 'Budi Santoso', 'email' => 'budi@example.test']);
 
         $this->actingAs($admin)
-            ->get(route('user.index', ['search' => 'Alya']))
+            ->get(route('admin.user.index', ['search' => 'Alya']))
             ->assertOk()
             ->assertSee('Alya Putri')
             ->assertDontSee('Budi Santoso');
@@ -594,7 +594,7 @@ class RbacAccessTest extends TestCase
         Role::create(['nama' => 'Mahasiswa', 'slug' => 'mahasiswa']);
 
         $this->actingAs($admin)
-            ->get(route('role.index', ['search' => 'maha']))
+            ->get(route('admin.role.index', ['search' => 'maha']))
             ->assertOk()
             ->assertSee('Mahasiswa')
             ->assertDontSee('Dosen');
@@ -621,7 +621,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('permission.index', ['search' => 'Use']))
+            ->get(route('admin.permission.index', ['search' => 'Use']))
             ->assertOk()
             ->assertSee('View User')
             ->assertDontSee('View Role');
@@ -662,7 +662,7 @@ class RbacAccessTest extends TestCase
         $nonexistentRoleId = 999999;
 
         $this->actingAs($admin)
-            ->put(route('user.roles.update', $target), [
+            ->put(route('admin.user.roles.update', $target), [
                 'roles' => [$nonexistentRoleId],
             ])
             ->assertSessionHasErrors(['roles.0']);
@@ -711,7 +711,7 @@ class RbacAccessTest extends TestCase
         $target->assignRole($mahasiswaRole);
 
         $this->actingAs($admin)
-            ->put(route('user.roles.update', $target), [
+            ->put(route('admin.user.roles.update', $target), [
                 'roles' => [
                     $mahasiswaRole->id,
                     $mahasiswaRole->id,
@@ -777,10 +777,10 @@ class RbacAccessTest extends TestCase
         $target->assignRole($dosenRole);
 
         $this->actingAs($admin)
-            ->put(route('user.roles.update', $target), [
+            ->put(route('admin.user.roles.update', $target), [
                 'roles' => [],
             ])
-            ->assertRedirect(route('user.index'));
+            ->assertRedirect(route('admin.user.index'));
 
         $this->assertDatabaseMissing('user_roles', [
             'user_id' => $target->id,
@@ -825,8 +825,8 @@ class RbacAccessTest extends TestCase
         $target->assignRole($mahasiswaRole);
 
         $this->actingAs($admin)
-            ->put(route('user.roles.update', $target), [])
-            ->assertRedirect(route('user.index'));
+            ->put(route('admin.user.roles.update', $target), [])
+            ->assertRedirect(route('admin.user.index'));
 
         $this->assertDatabaseMissing('user_roles', [
             'user_id' => $target->id,
@@ -845,8 +845,8 @@ class RbacAccessTest extends TestCase
         $target->assignRole($targetRole);
 
         $this->actingAs($admin)
-            ->put(route('user.roles.update', $target), ['roles' => null])
-            ->assertRedirect(route('user.index'))
+            ->put(route('admin.user.roles.update', $target), ['roles' => null])
+            ->assertRedirect(route('admin.user.index'))
             ->assertSessionHas('success', 'Role user berhasil diperbarui.');
 
         $this->assertDatabaseMissing('user_roles', [
@@ -880,7 +880,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->get(route('role.edit', $targetRole))
+            ->get(route('admin.role.edit', $targetRole))
             ->assertForbidden();
     }
 
@@ -910,7 +910,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->put(route('role.update', $targetRole), [
+            ->put(route('admin.role.update', $targetRole), [
                 'nama' => 'Mahasiswa Baru',
                 'slug' => 'mahasiswa-baru',
             ])
@@ -937,7 +937,7 @@ class RbacAccessTest extends TestCase
         $user->assignRole($role);
 
         $this->actingAs($user)
-            ->get(route('permission.index'))
+            ->get(route('admin.permission.index'))
             ->assertForbidden();
     }
     // 17: User tanpa create-permission tidak boleh membuat Permission
@@ -961,7 +961,7 @@ class RbacAccessTest extends TestCase
         $user->assignRole($role);
 
         $this->actingAs($user)
-            ->post(route('permission.store'), [
+            ->post(route('admin.permission.store'), [
                 'nama' => 'Export Data',
                 'slug' => 'export-data',
                 'modul' => 'Permission',
@@ -999,7 +999,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->get(route('permission.edit', $targetPermission))
+            ->get(route('admin.permission.edit', $targetPermission))
             ->assertForbidden();
     }
 
@@ -1030,7 +1030,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->put(route('permission.update', $targetPermission), [
+            ->put(route('admin.permission.update', $targetPermission), [
                 'nama' => 'Import Data',
                 'slug' => 'import-data',
                 'modul' => 'Permission',
@@ -1060,7 +1060,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->patch(route('permission.update', $permission), [
+            ->patch(route('admin.permission.update', $permission), [
                 'nama' => '',
                 'modul' => '',
             ])
@@ -1104,7 +1104,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->delete(route('permission.destroy', $targetPermission))
+            ->delete(route('admin.permission.destroy', $targetPermission))
             ->assertForbidden();
 
         $this->assertDatabaseHas('permissions', [
@@ -1139,7 +1139,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->delete(route('permission.destroy', $targetPermission))
+            ->delete(route('admin.permission.destroy', $targetPermission))
             ->assertRedirect('/');
 
         $this->assertDatabaseMissing('permissions', [
@@ -1184,7 +1184,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->delete(route('permission.destroy', $targetPermission))
+            ->delete(route('admin.permission.destroy', $targetPermission))
             ->assertRedirect('/')
             ->assertSessionHas('success', 'Permission berhasil dihapus.');
 
@@ -1209,7 +1209,7 @@ class RbacAccessTest extends TestCase
         $seededPermission = Permission::where('slug', 'view-user')->firstOrFail();
 
         $this->actingAs($admin)
-            ->delete(route('permission.destroy', $seededPermission))
+            ->delete(route('admin.permission.destroy', $seededPermission))
             ->assertRedirect()
             ->assertSessionHas('success', 'Permission berhasil dihapus.');
 
@@ -1256,7 +1256,7 @@ class RbacAccessTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->post(route('role.store'), [
+            ->post(route('admin.role.store'), [
                 'nama' => 'Dosen',
                 'slug' => 'dosen',
             ])
@@ -1280,7 +1280,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->delete(route('role.destroy', $role))
+            ->delete(route('admin.role.destroy', $role))
             ->assertForbidden();
 
         $this->assertDatabaseHas('roles', [
@@ -1316,7 +1316,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->delete(route('role.destroy', $targetRole))
+            ->delete(route('admin.role.destroy', $targetRole))
             ->assertRedirect();
 
         $this->assertDatabaseMissing('roles', [
@@ -1338,13 +1338,13 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('role.index'))
+            ->get(route('admin.role.index'))
             ->assertOk()
             ->assertSee('Hapus role Mahasiswa')
             ->assertDontSee('Hapus role Admin');
 
         $this->actingAs($admin)
-            ->delete(route('role.destroy', $targetRole))
+            ->delete(route('admin.role.destroy', $targetRole))
             ->assertRedirect()
             ->assertSessionHas('success', 'Role berhasil dihapus.');
 
@@ -1375,7 +1375,7 @@ class RbacAccessTest extends TestCase
         $targetUser->assignRole($targetRole);
 
         $this->actingAs($admin)
-            ->delete(route('role.destroy', $targetRole))
+            ->delete(route('admin.role.destroy', $targetRole))
             ->assertRedirect('/')
             ->assertSessionHas('success', 'Role berhasil dihapus.');
 
@@ -1393,7 +1393,7 @@ class RbacAccessTest extends TestCase
         $admin->assignRole($adminRole);
 
         $this->actingAs($admin)
-            ->delete(route('role.destroy', $adminRole))
+            ->delete(route('admin.role.destroy', $adminRole))
             ->assertRedirect('/')
             ->assertSessionHas('error', 'Role admin tidak dapat dihapus.');
 
@@ -1410,11 +1410,11 @@ class RbacAccessTest extends TestCase
         $target->assignRole($mahasiswaRole);
 
         $this->actingAs($admin)
-            ->get(route('user.roles.edit', $target))
+            ->get(route('admin.user.roles.edit', $target))
             ->assertOk()
             ->assertDontSee('value="'.$adminRole->id.'"', false);
 
-        $this->put(route('user.roles.update', $target), [
+        $this->put(route('admin.user.roles.update', $target), [
             'roles' => [$adminRole->id],
         ])
             ->assertRedirect()
@@ -1457,7 +1457,7 @@ class RbacAccessTest extends TestCase
         $user->assignRole($role);
 
         $this->actingAs($user)
-            ->get(route('role.permissions.edit', $role))
+            ->get(route('admin.role.permissions.edit', $role))
             ->assertForbidden();
     }
 
@@ -1491,7 +1491,7 @@ class RbacAccessTest extends TestCase
         $user->assignRole($role);
 
         $this->actingAs($user)
-            ->put(route('role.permissions.update', $role), [
+            ->put(route('admin.role.permissions.update', $role), [
                 'permissions' => [$newPermission->id],
             ])
             ->assertForbidden();
@@ -1536,7 +1536,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->put(route('role.permissions.update', $targetRole), [
+            ->put(route('admin.role.permissions.update', $targetRole), [
                 'permissions' => [$viewUser->id],
             ])
             ->assertRedirect();
@@ -1575,7 +1575,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->put(route('role.permissions.update', $targetRole), [
+            ->put(route('admin.role.permissions.update', $targetRole), [
                 'permissions' => [999999],
             ])
             ->assertSessionHasErrors(['permissions.0']);
@@ -1619,7 +1619,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->put(route('role.permissions.update', $targetRole), [
+            ->put(route('admin.role.permissions.update', $targetRole), [
                 'permissions' => [$viewUser->id, $viewUser->id],
             ])
             ->assertSessionHasErrors(['permissions.1']);
@@ -1671,7 +1671,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->put(route('role.permissions.update', $targetRole), [
+            ->put(route('admin.role.permissions.update', $targetRole), [
                 'permissions' => [],
             ])
             ->assertRedirect();
@@ -1718,7 +1718,7 @@ class RbacAccessTest extends TestCase
         $targetRole->givePermissionTo($viewUser);
 
         $this->actingAs($admin)
-            ->put(route('role.permissions.update', $targetRole), [])
+            ->put(route('admin.role.permissions.update', $targetRole), [])
             ->assertRedirect();
 
         $this->assertDatabaseMissing('role_permissions', [

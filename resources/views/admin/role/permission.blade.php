@@ -25,7 +25,7 @@
 
     </div>
 <form
-    action="{{ route('role.permissions.update', $role) }}"
+    action="{{ route('admin.role.permissions.update', $role) }}"
     method="POST"
 >
     @csrf
@@ -95,7 +95,7 @@
     {{-- TOMBOL AKSI --}}
     <div class="permission-footer">
 
-        <a href="{{ route('role.index') }}" class="permission-back">
+        <a href="{{ route('admin.role.index') }}" class="permission-back">
             <i class="bi bi-arrow-left"></i>
             Kembali
         </a>

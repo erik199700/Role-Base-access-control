@@ -22,7 +22,7 @@ class ScopedRbacDataTest extends TestCase
         User::factory()->create(['name' => 'Akun Lain']);
 
         $this->actingAs($user)
-            ->get(route('user.index'))
+            ->get(route('admin.user.index'))
             ->assertOk()
             ->assertSee('Akun Saya')
             ->assertDontSee('Akun Lain');
@@ -39,7 +39,7 @@ class ScopedRbacDataTest extends TestCase
         User::factory()->create()->assignRole($otherRole);
 
         $this->actingAs($user)
-            ->get(route('role.index'))
+            ->get(route('admin.role.index'))
             ->assertOk()
             ->assertSee('Mahasiswa')
             ->assertDontSee('Dosen')
@@ -61,7 +61,7 @@ class ScopedRbacDataTest extends TestCase
         User::factory()->create()->assignRole($otherRole);
 
         $this->actingAs($user)
-            ->get(route('permission.index'))
+            ->get(route('admin.permission.index'))
             ->assertOk()
             ->assertSee('Lihat Kehadiran')
             ->assertDontSee('Hapus Kehadiran');
@@ -84,22 +84,22 @@ class ScopedRbacDataTest extends TestCase
         $targetPermission = $this->permission('View User', 'view-user', 'User');
 
         $this->actingAs($user)
-            ->get(route('role.create'))
+            ->get(route('admin.role.create'))
             ->assertForbidden();
 
         $this->actingAs($user)
-            ->put(route('role.update', $role), [
+            ->put(route('admin.role.update', $role), [
                 'nama' => 'Petugas Baru',
                 'slug' => 'petugas-baru',
             ])
             ->assertForbidden();
 
         $this->actingAs($user)
-            ->get(route('permission.create'))
+            ->get(route('admin.permission.create'))
             ->assertForbidden();
 
         $this->actingAs($user)
-            ->patch(route('permission.update', $targetPermission), [
+            ->patch(route('admin.permission.update', $targetPermission), [
                 'nama' => 'Lihat Akun',
                 'modul' => 'User',
             ])

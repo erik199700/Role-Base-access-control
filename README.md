@@ -1,17 +1,149 @@
-# RBAC 
+# Role-Based Access Control
 
-Aplikasi Laravel untuk autentikasi dan pengelolaan pengguna, role, serta permission. Dashboard saat ini masih berupa halaman ringkasan.
+Aplikasi web berbasis Laravel untuk autentikasi dan pengelolaan pengguna, role, serta permission. Dashboard saat ini menampilkan ringkasan jumlah user, role, dan permission; ketiga route dashboard masih menggunakan tampilan ringkasan yang sama.
 
 ## Fitur
 
-- Login, logout, dan registrasi publik.
-- Pengguna baru dari registrasi otomatis mendapat role `mahasiswa`. Verifikasi email belum diwajibkan.
-- Pengelolaan pengguna, role, dan permission oleh admin.
-- Pengguna non-admin hanya dapat melihat akun, role, dan permission yang berkaitan dengan dirinya. Pengelolaan role dan permission hanya tersedia bagi admin.
-- Pencarian langsung pada tabel pengguna, role, dan permission, dengan filter server-side dan pagination.
-- Pesan validasi form menggunakan Bahasa Indonesia.
+- Login dan logout dengan session regeneration, normalisasi email, validasi berbahasa Indonesia, serta pembatasan percobaan login.
+- Registrasi publik. User baru otomatis mendapat role `mahasiswa`; verifikasi email tidak diwajibkan.
+- Pengalihan dashboard berdasarkan role: `admin`, `dosen`, atau `mahasiswa`, dengan prioritas tersebut jika user mempunyai lebih dari satu role. Role lain menggunakan route fallback `admin.dashboard`. Pengguna yang sudah login dan membuka `/` atau `/login` diarahkan ke dashboard sesuai role.
+- Pengelolaan user, role, permission, dan permission yang dimiliki role.
+- Pengaturan profil sendiri dengan permission terpisah untuk melihat dan memperbarui profil.
+- Pencarian server-side dan pagination untuk daftar user, role, dan permission.
 
-## Tampilan aplikasi
+## Teknologi dan persyaratan
+
+- PHP 8.3 atau lebih baru
+- Composer
+- Node.js dan npm
+- MySQL atau SQLite
+- Laravel 13
+
+Frontend menggunakan Vite, Tailwind CSS, Bootstrap, dan Bootstrap Icons.
+
+## Route utama
+
+| Fitur | URL | Nama route |
+|---|---|---|
+| Form registrasi | `/` | — |
+| Registrasi | `/register` | `registrasi` (GET), `registrasi.store` (POST) |
+| Login | `/login` | `login`, `login.store` |
+| Dashboard admin | `/admin/dashboard` | `admin.dashboard` |
+| Dashboard dosen | `/dosen/dashboard` | `dosen.dashboard` |
+| Dashboard mahasiswa | `/mahasiswa/dashboard` | `mahasiswa.dashboard` |
+| Pengelolaan role | `/admin/role` | `admin.role.*` |
+| Pengelolaan user | `/admin/user` | `admin.user.*` |
+| Pengelolaan permission | `/admin/permission` | `admin.permission.*` |
+| Pengaturan profil admin | `/admin/edit/profile` | `admin.edit.profile` |
+| Pengaturan profil dosen | `/dosen/edit/profile` | `dosen.edit.profile` |
+| Pengaturan profil mahasiswa | `/mahasiswa/edit/profile` | `mahasiswa.edit.profile` |
+
+Route aplikasi selain halaman guest dilindungi middleware `auth`. Prefix URL seperti `/admin` mengelompokkan route, tetapi bukan pembatas role dengan sendirinya; akses ditentukan middleware permission dan policy yang digunakan.
+
+## Role dan permission
+
+Relasi RBAC disimpan pada tabel `user_roles` dan `role_permissions`. Satu user dapat memiliki beberapa role, dan satu role dapat memiliki beberapa permission.
+
+Permission dashboard yang disediakan:
+
+- `view-admin-dashboard`
+- `view-dosen-dashboard`
+- `view-mahasiswa-dashboard`
+
+Seeder memberikan permission dashboard yang sesuai kepada role `dosen` dan `mahasiswa`. Permission lain yang digunakan aplikasi antara lain `setting-profiles`, `update-profiles`, `view-user`, `view-role`, dan `view-permission`.
+
+Route resource menggunakan middleware `permission` untuk memetakan action dan nama resource ke permission. Contohnya, `admin.role.index` membutuhkan `view-role` dan `admin.user.destroy` membutuhkan `delete-user`. Route non-resource menggunakan permission eksplisit, misalnya `permission:view-dosen-dashboard` atau `permission:role-edit-permission`.
+
+### Perilaku akses saat ini
+
+Pemeriksaan permission memiliki bypass untuk role `admin`: middleware `CheckPermissionMiddleware` meneruskan request admin tanpa memeriksa slug permission, dan `User::hasPermissionTo()` juga mengembalikan `true` untuk admin. Selain itu, `RolePermissionSeeder` memberikan semua permission yang ada kepada role admin.
+
+Akibatnya, permission dashboard yang berbeda membatasi role dosen dan mahasiswa sesuai permission yang diberikan, tetapi **saat ini tidak membatasi admin** untuk membuka dashboard dosen atau mahasiswa. Prefix route saja tidak mencegah akses tersebut.
+
+Aturan akses tambahan:
+
+- Pengguna non-admin hanya dapat mengakses data user, role, dan permission sesuai cakupan pada policy/controller; misalnya daftar user dibatasi pada akun sendiri.
+- Pengaturan profil berlaku untuk akun sendiri. `setting-profiles` memberi akses melihat form dan `update-profiles` memberi akses menyimpan perubahan.
+- Pengelolaan role dan permission dibatasi kepada admin oleh policy.
+- Akun admin tidak dapat dihapus atau diedit melalui pengelolaan user; role admin tidak dapat diberikan kepada user lain melalui form pengelolaan role.
+- Slug role dan permission adalah identifier akses. Mengubah nama tampilan tidak mengubah slug.
+- Menghapus role atau permission menghapus relasi terkait melalui foreign key cascade. Menghapus permission dapat mencabut akses dari role yang menggunakannya.
+- Registrasi dibatasi enam request per menit per IP. Login membatasi lima percobaan per email dan IP dalam periode satu menit.
+
+## Seeder dan data awal
+
+`DatabaseSeeder` menjalankan seeder dalam urutan berikut:
+
+1. `RoleSeeder` membuat role `admin`, `dosen`, dan `mahasiswa`.
+2. `PermissionSeeder` membuat permission bawaan.
+3. `RolePermissionSeeder` memberikan permission dashboard kepada dosen dan mahasiswa serta memberikan seluruh permission kepada admin.
+4. `UserSeeder` membuat atau memperbarui user admin dari variabel konfigurasi.
+
+Konfigurasikan `ADMIN_NAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` di `.env` sebelum menjalankan seeder. Password admin harus 12–64 karakter. Menjalankan seeder lagi dapat memperbarui nama, email, dan password akun admin berdasarkan nilai konfigurasi saat itu.
+
+## Instalasi lokal di Windows
+
+Jalankan perintah dari PowerShell di folder proyek.
+
+1. Pasang dependency:
+
+   ```powershell
+   composer install
+   npm install
+   ```
+
+2. Buat konfigurasi lokal dan application key:
+
+   ```powershell
+   Copy-Item .env.example .env
+   php artisan key:generate
+   ```
+
+3. Atur koneksi database di `.env`. Template menggunakan SQLite. Pastikan file database tersedia:
+
+   ```powershell
+   if (-not (Test-Path database\database.sqlite)) {
+       New-Item -ItemType File -Path database\database.sqlite | Out-Null
+   }
+   ```
+
+   Untuk MySQL, isi `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` sesuai konfigurasi lokal.
+
+4. Isi `ADMIN_NAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` di `.env`.
+
+5. Jalankan migration dan seeder:
+
+   ```powershell
+   php artisan migrate --seed
+   ```
+
+6. Jalankan server Laravel dan Vite pada terminal terpisah:
+
+   ```powershell
+   php artisan serve
+   ```
+
+   ```powershell
+   npm run dev
+   ```
+
+   Untuk membuat asset produksi:
+
+   ```powershell
+   npm run build
+   ```
+
+## Menjalankan test
+
+`phpunit.xml` mengarahkan test ke database MySQL khusus `absensi_rbac_testing`. Pastikan database tersebut tersedia sebelum menjalankan:
+
+```powershell
+php artisan test
+```
+
+Test menggunakan `RefreshDatabase`, sehingga tabel pada database yang dikonfigurasi untuk PHPUnit dapat dibuat ulang. Jangan arahkan konfigurasi test ke database aplikasi yang berisi data penting.
+
+## Screenshot
 
 ### Dashboard
 
@@ -24,91 +156,3 @@ Aplikasi Laravel untuk autentikasi dan pengelolaan pengguna, role, serta permiss
 ### Pengaturan role untuk pengguna
 
 ![Pengaturan role pengguna](docs/screenshots/user-roles.jpg)
-
-## Persyaratan
-
-- PHP 8.3 atau lebih baru
-- Composer
-- Node.js dan npm
-- MySQL atau SQLite
-- Laravel 13 (dipasang oleh Composer)
-
-## Instalasi lokal di Windows
-
-Jalankan perintah berikut dari PowerShell di folder proyek.
-
-1. Pasang dependency:
-
-   ```powershell
-   composer install
-   npm install
-   ```
-
-2. Buat file konfigurasi lokal dan application key:
-
-   ```powershell
-   Copy-Item .env.example .env
-   php artisan key:generate
-   ```
-
-3. Atur koneksi database di `.env`.
-
-   Untuk MySQL, isi `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` sesuai database lokal Anda.
-
-   Template memakai SQLite secara default. Jika menggunakannya, pastikan file database tersedia:
-
-   ```powershell
-   if (-not (Test-Path database\database.sqlite)) {
-       New-Item -ItemType File -Path database\database.sqlite | Out-Null
-   }
-   ```
-
-4. Isi `ADMIN_NAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` di `.env`. Password admin harus 12–64 karakter. Seeder akan membuat atau memperbarui akun tersebut; menjalankan seeder lagi dapat memperbarui password mengikuti nilai `ADMIN_PASSWORD`.
-
-5. Jalankan migration dan seeder pada database aplikasi yang benar:
-
-   ```powershell
-   php artisan migrate --seed
-   ```
-
-   Seeder membuat role `admin`, `dosen`, `mahasiswa`, permission bawaan, dan akun admin dari konfigurasi di atas.
-
-6. Jalankan aplikasi dan Vite dalam terminal terpisah:
-
-   ```powershell
-   php artisan serve
-   ```
-
-   ```powershell
-   npm run dev
-   ```
-
-   Untuk build asset produksi, gunakan `npm run build`.
-
-## Aturan RBAC
-
-- Role dengan slug `admin` adalah akses tertinggi. Slug tetap stabil saat nama role diubah dan role admin tidak dapat dihapus.
-- Admin melewati pemeriksaan permission untuk akses panel.
-- `CheckPermissionMiddleware` memeriksa slug permission sebelum meneruskan request. Pada route resource yang memakai `permission` tanpa argumen, middleware mengambil resource dan action dari dua bagian terakhir nama route, lalu membentuk slug seperti `view-user` untuk `user.index` atau `delete-role` untuk `role.destroy`.
-- Pemetaan action resource adalah `index`/`show` → `view`, `create`/`store` → `create`, `edit`/`update` → `edit`, dan `destroy` → `delete`. Action yang tidak dikenal atau route tanpa nama ditolak untuk pengguna non-admin.
-- Untuk route non-resource atau permission khusus, tentukan slug secara eksplisit, misalnya `permission:view-dashboard`, `permission:seting-profiles`, atau `permission:role-edit-permission`. Nama slug harus cocok dengan permission di database.
-- Permission `seting-profiles` mengizinkan pengguna membuka pengaturan profil, sedangkan `update-profiles` mengizinkan perubahan. Keduanya hanya berlaku untuk data akun sendiri; URL pengaturan tidak menerima ID pengguna lain.
-- Akun yang memiliki role admin tidak dapat diedit atau dihapus lewat panel, termasuk oleh admin lain.
-- Role admin tidak dapat diberikan kepada pengguna lain melalui panel. Admin juga tidak dapat mengubah role miliknya sendiri atau role akun admin lain.
-- Penghapusan role non-admin menghapus relasi role tersebut dari pengguna dan permission. Penghapusan permission menghapus relasinya dari role; akun dan role terkait tetap ada.
-- Semua permission, termasuk permission yang dibuat seeder, dapat dihapus. Berhati-hatilah karena penghapusan permission dapat mencabut akses dari role yang menggunakannya.
-- Slug role dan permission tidak berubah saat nama tampilannya diperbarui.
-- Pencarian pengguna memeriksa awalan nama/email; pencarian role memeriksa awalan nama/slug; pencarian permission memeriksa awalan nama/modul/slug.
-- Registrasi dibatasi enam permintaan per menit per alamat IP. Login membatasi lima percobaan per email dan alamat IP dalam periode satu menit.
-
-## Menjalankan test
-
-Sebelum menjalankan test, pastikan MySQL memiliki database khusus `absensi_rbac_testing` dan pengaturan koneksi test di `phpunit.xml` menunjuk ke database tersebut, bukan database aplikasi.
-
-```powershell
-php artisan test
-```
-
-Test menggunakan `RefreshDatabase` dan akan menghapus serta membuat ulang tabel pada database yang dikonfigurasi untuk PHPUnit. Jangan arahkan PHPUnit ke database berisi data aplikasi.
-
-

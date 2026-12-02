@@ -28,18 +28,18 @@ class SecurityHardeningTest extends TestCase
         $targetAdmin->assignRole($adminRole);
 
         $this->actingAs($actingAdmin)
-            ->get(route('user.edit', $targetAdmin))
+            ->get(route('admin.user.edit', $targetAdmin))
             ->assertForbidden();
 
         $this->actingAs($actingAdmin)
-            ->patch(route('user.update', $targetAdmin), [
+            ->patch(route('admin.user.update', $targetAdmin), [
                 'name' => 'Nama Diubah',
                 'email' => 'admin.target@example.test',
             ])
             ->assertForbidden();
 
         $this->actingAs($actingAdmin)
-            ->delete(route('user.destroy', $targetAdmin))
+            ->delete(route('admin.user.destroy', $targetAdmin))
             ->assertForbidden();
 
         $this->assertDatabaseHas('users', [
@@ -72,6 +72,13 @@ class SecurityHardeningTest extends TestCase
             'slug' => 'view-attendance',
             'modul' => 'Attendance',
         ]);
+        foreach (['admin', 'dosen', 'mahasiswa'] as $dashboardRole) {
+            Permission::create([
+                'nama' => 'View '.ucfirst($dashboardRole).' Dashboard',
+                'slug' => 'view-'.$dashboardRole.'-dashboard',
+                'modul' => 'app',
+            ]);
+        }
         $dosenRole->givePermissionTo($permission);
         $mahasiswaRole->givePermissionTo($permission);
 
@@ -80,6 +87,8 @@ class SecurityHardeningTest extends TestCase
         $this->assertTrue($dosenRole->fresh()->hasPermissionTo('view-attendance'));
         $this->assertTrue($mahasiswaRole->fresh()->hasPermissionTo('view-attendance'));
         $this->assertTrue($adminRole->fresh()->hasPermissionTo('view-attendance'));
+        $this->assertTrue($dosenRole->fresh()->hasPermissionTo('view-dosen-dashboard'));
+        $this->assertTrue($mahasiswaRole->fresh()->hasPermissionTo('view-mahasiswa-dashboard'));
     }
 
     public function test_permission_seeder_creates_default_permissions(): void

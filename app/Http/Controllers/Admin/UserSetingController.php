@@ -14,14 +14,17 @@ class UserSetingController extends Controller
     public function edit(Request $request): View
     {
         Gate::authorize('editProfile', $request->user());
+        $routePrefix = explode('.', (string) $request->route()?->getName(), 2)[0];
 
-        return view('admin.seting.profile');
+        return view('admin.seting.profile', compact('routePrefix'));
     }
 
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $validated = $request->validated();
         unset($validated['current_password']);
+        $routePrefix = explode('.', (string) $request->route()?->getName(), 2)[0];
+        $editProfileRoute = $routePrefix.'.edit.profile';
 
         if (! $request->filled('password')) {
             unset($validated['password']);
@@ -32,14 +35,14 @@ class UserSetingController extends Controller
 
         if (! $user->isDirty()) {
             return redirect()
-                ->route('user.setings')
+                ->route($editProfileRoute)
                 ->with('warning', 'Tidak ada perubahan data profil untuk disimpan.');
         }
 
         $user->save();
 
         return redirect()
-            ->route('user.setings')
+            ->route($editProfileRoute)
             ->with('success', 'Pengaturan profil berhasil diperbarui.');
     }
 }

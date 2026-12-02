@@ -14,13 +14,13 @@
   <div class="admin-toolbar">
 
     <x-admin.table-search
-      :action="route('user.index')"
+      :action="route('admin.user.index')"
       :search="$search"
       input-id="userSearch"
       label="Cari user"
       placeholder="Nama atau email..." />
     @if ($isAdmin || $userPermissions->contains('create-user'))
-    <a href="{{ route('user.create') }}" class="admin-create-btn text-decoration-none">
+    <a href="{{ route('admin.user.create') }}" class="admin-create-btn text-decoration-none">
       Tambah User
     </a>
     @endif
@@ -91,7 +91,7 @@
                     icon="bi-person-gear"
                     :label="'Atur role user ' . $user->name"
                     text="Atur role"
-                    :href="route('user.roles.edit', $user)" />
+                    :href="route('admin.user.roles.edit', $user)" />
                 @endif
 
                 @if ($canEditUser)
@@ -100,7 +100,7 @@
                     icon="bi-pencil-square"
                     :label="'Edit user ' . $user->name"
                     text="Edit"
-                    :href="route('user.edit', $user)" />
+                    :href="route('admin.user.edit', $user)" />
                 @endif
                 @if ($canDeleteUser)
                   <x-admin.table-action
@@ -108,7 +108,7 @@
                     icon="bi-trash3"
                     :label="'Hapus user ' . $user->name"
                     text="Hapus"
-                    :form-action="route('user.destroy', $user)"
+                    :form-action="route('admin.user.destroy', $user)"
                     confirm="Tindakan ini tidak dapat dibatalkan."
                     :confirm-name="$user->name"
                     confirm-entity="user" />

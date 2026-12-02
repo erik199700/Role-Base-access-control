@@ -3,7 +3,7 @@
         aria-label="Buka navigasi" aria-controls="appSidebar" aria-expanded="false">
         <i class="bi bi-list" aria-hidden="true"></i>
       </button>
-      <a class="brand" href="{{ route('dashboard') }}" aria-label="E-Absensi, beranda">{{ config('app.name') }}</a>
+      <a class="brand" href="{{ route($rolePrefix . '.dashboard') }}" aria-label="E-Absensi, beranda">{{ config('app.name') }}</a>
     </div>
 
     <div class="header-actions">
@@ -34,8 +34,8 @@
           </div>
 
           @can('editProfile', auth()->user())
-            <a class="profile-action text-decoration-none" href="{{ route('user.setings') }}"
-              @if (request()->routeIs('user.setings*')) aria-current="page" @endif>
+            <a class="profile-action text-decoration-none" href="{{ route($rolePrefix . '.edit.profile') }}"
+              @if (request()->routeIs($rolePrefix . '.edit.profile')) aria-current="page" @endif>
               <i class="bi bi-gear" aria-hidden="true"></i>
               Pengaturan akun
             </a>

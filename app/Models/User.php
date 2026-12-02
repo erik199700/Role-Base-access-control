@@ -89,6 +89,16 @@ class User extends Authenticatable
             ->where('slug', $role)
             ->exists();
     }
+    // redirect route 
+    public function getDashboardRouteName(): string
+    {
+        return match (true) {
+            $this->hasRole('admin') => 'admin.dashboard',
+            $this->hasRole('dosen') => 'dosen.dashboard',
+            $this->hasRole('mahasiswa') => 'mahasiswa.dashboard',
+            default => 'admin.dashboard',
+        };
+    }
 
     /** Admin melewati pemeriksaan permission; pengguna lain mewarisinya dari role. */
     public function hasPermissionTo(string $permission): bool

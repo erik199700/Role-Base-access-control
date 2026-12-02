@@ -18,8 +18,8 @@ class RoleManagementTest extends TestCase
         $admin->assignRole($adminRole);
 
         $this->actingAs($admin)
-            ->post(route('role.store'), ['nama' => 'Petugas Akademik'])
-            ->assertRedirect(route('role.index'));
+            ->post(route('admin.role.store'), ['nama' => 'Petugas Akademik'])
+            ->assertRedirect(route('admin.role.index'));
 
         $this->assertDatabaseHas('roles', [
             'nama' => 'Petugas Akademik',
@@ -34,11 +34,11 @@ class RoleManagementTest extends TestCase
         $admin->assignRole($adminRole);
 
         $this->actingAs($admin)
-            ->post(route('role.store'), [
+            ->post(route('admin.role.store'), [
                 'nama' => 'Petugas Perpustakaan',
                 'after_create' => 'create_another',
             ])
-            ->assertRedirect(route('role.create'))
+            ->assertRedirect(route('admin.role.create'))
             ->assertSessionHas('success', 'Role berhasil ditambahkan.');
 
         $this->assertDatabaseHas('roles', [

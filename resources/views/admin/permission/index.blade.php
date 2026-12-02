@@ -14,13 +14,13 @@
   <div class="admin-toolbar">
 
     <x-admin.table-search
-      :action="route('permission.index')"
+      :action="route('admin.permission.index')"
       :search="$search"
       input-id="permissionSearch"
       label="Cari permission"
       placeholder="Nama, modul, atau slug..." />
     @if ($isAdmin)
-    <a href="{{ route('permission.create') }}" class="admin-create-btn text-decoration-none">
+    <a href="{{ route('admin.permission.create') }}" class="admin-create-btn text-decoration-none">
       Tambah Permission
     </a>
     @endif
@@ -95,7 +95,7 @@
                     icon="bi-pencil-square"
                     :label="'Edit permission ' . $permission->nama"
                     text="Edit"
-                    :href="route('permission.edit', $permission->slug)" />
+                    :href="route('admin.permission.edit', $permission->slug)" />
                 @endif
 
                 @if ($canDeletePermission)
@@ -104,7 +104,7 @@
                     icon="bi-trash3"
                     :label="'Hapus permission ' . $permission->nama"
                     text="Hapus"
-                    :form-action="route('permission.destroy', $permission->slug)"
+                    :form-action="route('admin.permission.destroy', $permission->slug)"
                     confirm="Permission ini akan dilepaskan dari semua role."
                     :confirm-name="$permission->nama"
                     confirm-entity="permission" />

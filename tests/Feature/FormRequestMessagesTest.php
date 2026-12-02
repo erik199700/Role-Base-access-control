@@ -66,8 +66,8 @@ class FormRequestMessagesTest extends TestCase
         $admin->assignRole($adminRole);
 
         $this->actingAs($admin)
-            ->from(route('role.create'))
-            ->post(route('role.store'), ['nama' => ''])
+            ->from(route('admin.role.create'))
+            ->post(route('admin.role.store'), ['nama' => ''])
             ->assertSessionHasErrors(['nama', 'slug']);
 
         $errors = session('errors')->getBag('default');
@@ -82,7 +82,7 @@ class FormRequestMessagesTest extends TestCase
         $admin->assignRole($adminRole);
         $query = str_repeat('a', 101);
 
-        foreach (['user.index', 'role.index', 'permission.index'] as $route) {
+        foreach (['admin.user.index', 'admin.role.index', 'admin.permission.index'] as $route) {
             $this->actingAs($admin)
                 ->get(route($route, ['search' => $query]))
                 ->assertSessionHasErrors(['search']);

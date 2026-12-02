@@ -5,7 +5,7 @@
 @section('content')
 <div class="admin-form-page admin-standard-form-page">
   <div class="admin-breadcrumb">
-    <a href="{{ route('permission.index') }}">Permission</a>
+    <a href="{{ route('admin.permission.index') }}">Permission</a>
     <i class="bi bi-chevron-right" aria-hidden="true"></i>
     <span>Edit</span>
   </div>
@@ -16,7 +16,7 @@
   </div>
 
   @if (auth()->user()->hasPermissionTo('edit-permission'))
-  <form action="{{ route('permission.update', $permission->slug) }}" method="POST">
+  <form action="{{ route('admin.permission.update', $permission->slug) }}" method="POST">
     @csrf
     @method('PATCH')
 
@@ -65,7 +65,7 @@
         Update
       </button>
 
-      <a href="{{ route('permission.index') }}" class="btn admin-btn-cancel text-decoration-none">
+      <a href="{{ route('admin.permission.index') }}" class="btn admin-btn-cancel text-decoration-none">
         Batal
       </a>
     </div>

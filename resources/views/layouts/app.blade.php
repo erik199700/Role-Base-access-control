@@ -35,6 +35,16 @@
 
 <body>
 
+  @php
+    $currentUser = auth()->user();
+    $rolePrefix = match (true) {
+        $currentUser->hasRole('admin') => 'admin',
+        $currentUser->hasRole('dosen') => 'dosen',
+        $currentUser->hasRole('mahasiswa') => 'mahasiswa',
+        default => 'admin',
+    };
+  @endphp
+
     @include('components.toast-container')
 
     <!-- KONTEN LAYOUT ANDA -->

@@ -52,7 +52,7 @@
         </div>
 
        @if (auth()->user()->hasPermissionTo('user-edit-role'))
-            <form action="{{ route('user.roles.update', $user->id) }}"
+            <form action="{{ route('admin.user.roles.update', $user->id) }}"
               method="POST">
 
             @csrf
@@ -107,7 +107,7 @@
             {{-- FORM FOOTER --}}
             <div class="role-form-footer">
 
-                <a href="{{ route('user.index') }}"
+                <a href="{{ route('admin.user.index') }}"
                    class="btn-outline-soft">
                     <i class="bi bi-arrow-left"></i>
                     Kembali

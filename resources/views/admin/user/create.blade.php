@@ -6,7 +6,7 @@
 <div class="admin-form-page admin-standard-form-page">
 
   <div class="admin-breadcrumb">
-    <a href="{{ route('user.index') }}">User</a>
+    <a href="{{ route('admin.user.index') }}">User</a>
     <i class="bi bi-chevron-right" aria-hidden="true"></i>
     <span>Tambah</span>
   </div>
@@ -17,7 +17,7 @@
   </div>
 
   @if (auth()->user()->hasPermissionTo('create-user'))
-  <form action="{{ route('user.store') }}" method="POST">
+  <form action="{{ route('admin.user.store') }}" method="POST">
     @csrf
 
     <div class="admin-form-card">
@@ -38,7 +38,7 @@
         Tambah &amp; buat lagi
       </button>
 
-      <a href="{{ route('user.index') }}" class="btn admin-btn-cancel text-decoration-none">
+      <a href="{{ route('admin.user.index') }}" class="btn admin-btn-cancel text-decoration-none">
         Batal
       </a>
     </div>

@@ -106,10 +106,10 @@ class PermissionController extends Controller
         });
 
         if ($request->input('after_create') === 'create_another') {
-            return redirect()->route('permission.create')->with('success', 'Permission berhasil ditambahkan.');
+            return redirect()->route('admin.permission.create')->with('success', 'Permission berhasil ditambahkan.');
         }
 
-        return redirect()->route('permission.index')->with('success', 'Permission berhasil ditambahkan.');
+        return redirect()->route('admin.permission.index')->with('success', 'Permission berhasil ditambahkan.');
     }
 
     /**
@@ -131,7 +131,7 @@ class PermissionController extends Controller
 
         $permission->update($request->validated());
 
-        return redirect()->route('permission.index')->with('success', 'Permission berhasil diperbarui.');
+        return redirect()->route('admin.permission.index')->with('success', 'Permission berhasil diperbarui.');
     }
 
     /**
