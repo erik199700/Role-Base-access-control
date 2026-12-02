@@ -17,6 +17,17 @@ class ManualPaginationTest extends TestCase
     public function test_manual_pagination_works_for_all_rbac_tables_and_keeps_search_query(): void
     {
         $adminRole = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
+        foreach ([
+            ['View User', 'view-user', 'User'],
+            ['View Role', 'view-role', 'Role'],
+            ['View Permission', 'view-permission', 'Permission'],
+        ] as [$name, $slug, $module]) {
+            $adminRole->givePermissionTo(Permission::create([
+                'nama' => $name,
+                'slug' => $slug,
+                'modul' => $module,
+            ]));
+        }
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
 
@@ -91,6 +102,11 @@ class ManualPaginationTest extends TestCase
     public function test_table_page_size_accepts_supported_values_and_rejects_others(): void
     {
         $adminRole = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'View User',
+            'slug' => 'view-user',
+            'modul' => 'User',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
 

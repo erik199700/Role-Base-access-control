@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -92,6 +93,17 @@ class UserManagementTest extends TestCase
     private function createAdmin(): User
     {
         $role = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
+        foreach ([
+            ['Create User', 'create-user'],
+            ['Edit User', 'edit-user'],
+            ['Delete User', 'delete-user'],
+        ] as [$name, $slug]) {
+            $role->givePermissionTo(Permission::create([
+                'nama' => $name,
+                'slug' => $slug,
+                'modul' => 'User',
+            ]));
+        }
         $admin = User::factory()->create();
         $admin->assignRole($role);
 

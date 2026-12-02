@@ -24,9 +24,13 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    Route::get('/dashboard', [AdminDashboard::class, 'index'])
+        ->name('dashboard')
+        ->middleware('permission:view-admin-dashboard|view-dosen-dashboard|view-mahasiswa-dashboard');
+
     Route::prefix('admin')->name('admin.')->group(function () {
 
-        Route::get('/dashboard', [AdminDashboard::class, 'index'])
+        Route::get('/dashboard', fn () => redirect()->route('dashboard'))
             ->name('dashboard')
             ->middleware('permission:view-admin-dashboard');
         Route::get('/edit/profile', [UserSetingController::class, 'edit'])->name('edit.profile')->middleware('permission:setting-profiles');
@@ -52,7 +56,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('dosen')->name('dosen.')->group(function () {
-        Route::get('/dashboard', [AdminDashboard::class, 'index'])
+        Route::get('/dashboard', fn () => redirect()->route('dashboard'))
             ->name('dashboard')
             ->middleware('permission:view-dosen-dashboard');
         Route::get('/edit/profile', [UserSetingController::class, 'edit'])->name('edit.profile')->middleware('permission:setting-profiles');
@@ -60,7 +64,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
-        Route::get('/dashboard', [AdminDashboard::class, 'index'])
+        Route::get('/dashboard', fn () => redirect()->route('dashboard'))
             ->name('dashboard')
             ->middleware('permission:view-mahasiswa-dashboard');
         Route::get('/edit/profile', [UserSetingController::class, 'edit'])->name('edit.profile')->middleware('permission:setting-profiles');

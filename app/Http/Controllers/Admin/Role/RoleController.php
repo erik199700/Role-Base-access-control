@@ -46,7 +46,7 @@ class RoleController extends Controller
         $perPage = (int) ($validated['per_page'] ?? 10);
         $user = $request->user();
         $isAdmin = $user->hasRole('admin');
-        $userPermissions = $isAdmin ? $user->getPermissionSlugs() : collect();
+        $userPermissions = $user->getPermissionSlugs();
         $query = Role::withCount('permissions');
 
         if ($isAdmin) {

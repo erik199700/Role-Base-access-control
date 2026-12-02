@@ -7,15 +7,6 @@ use App\Models\User;
 
 class PermissionPolicy
 {
-    public function before(User $user, string $ability): bool|null
-    {
-        if ($user->hasRole('admin')) {
-            return true;
-        }
-
-        return null;
-    }
-
     public function viewAny(User $user): bool
     {
         return $user->hasPermissionTo('view-permission');
@@ -24,25 +15,29 @@ class PermissionPolicy
     public function view(User $user, Permission $permission): bool
     {
         return $user->hasPermissionTo('view-permission')
-            && $user->roles()
-                ->whereHas('permissions', function ($query) use ($permission): void {
-                    $query->whereKey($permission->getKey());
-                })
-                ->exists();
+            && ($user->hasRole('admin')
+                || $user->roles()
+                    ->whereHas('permissions', function ($query) use ($permission): void {
+                        $query->whereKey($permission->getKey());
+                    })
+                    ->exists());
     }
 
     public function create(User $user): bool
     {
-        return false;
+        return $user->hasRole('admin')
+            && $user->hasPermissionTo('create-permission');
     }
 
     public function update(User $user, Permission $permission): bool
     {
-        return false;
+        return $user->hasRole('admin')
+            && $user->hasPermissionTo('edit-permission');
     }
 
     public function delete(User $user, Permission $permission): bool
     {
-        return false;
+        return $user->hasRole('admin')
+            && $user->hasPermissionTo('delete-permission');
     }
 }

@@ -6,22 +6,6 @@ use App\Models\User;
 
 class UserPolicy
 {
-    public function before(User $user, string $ability): bool|null
-    {
-        if (in_array($ability, ['editRoles', 'updateRoles', 'editProfile', 'updateProfile'], true)) {
-            return null;
-        }
-
-        if (
-            $user->hasRole('admin')
-            && ! in_array($ability, ['view', 'edit', 'update', 'delete'], true)
-        ) {
-            return true;
-        }
-
-        return null;
-    }
-
     /**
      * Determine whether the user can view any models.
      */
@@ -35,12 +19,15 @@ class UserPolicy
      */
     public function view(User $user, User $model): bool
     {
+        if (! $user->hasPermissionTo('view-user')) {
+            return false;
+        }
+
         if ($model->hasRole('admin')) {
             return $user->is($model);
         }
 
-        return $user->hasRole('admin')
-            || ($user->hasPermissionTo('view-user') && $user->is($model));
+        return $user->hasRole('admin') || $user->is($model);
     }
 
     /**
@@ -48,14 +35,15 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('create-user');
+        return $user->hasRole('admin')
+            && $user->hasPermissionTo('create-user');
     }
 
     public function edit(User $user, User $model): bool
     {
         return ! $model->hasRole('admin')
-            && ($user->hasRole('admin')
-                || ($user->hasPermissionTo('edit-user') && $user->is($model)));
+            && $user->hasPermissionTo('edit-user')
+            && ($user->hasRole('admin') || $user->is($model));
     }
 
 
@@ -65,8 +53,8 @@ class UserPolicy
     public function update(User $user, User $model): bool
     {
         return ! $model->hasRole('admin')
-            && ($user->hasRole('admin')
-                || ($user->hasPermissionTo('edit-user') && $user->is($model)));
+            && $user->hasPermissionTo('edit-user')
+            && ($user->hasRole('admin') || $user->is($model));
     }
 
     public function editProfile(User $user, User $profile): bool
@@ -87,6 +75,7 @@ class UserPolicy
     public function delete(User $user, User $model): bool
     {
         return $user->hasRole('admin')
+            && $user->hasPermissionTo('delete-user')
             && ! $user->is($model)
             && ! $model->hasRole('admin');
     }
@@ -108,21 +97,20 @@ class UserPolicy
     }
     public function editRoles(User $user, User $targetUser): bool
     {
-        return $this->canManageRoles($user, $targetUser);
+        return $this->canManageRoles($user, $targetUser, 'user-edit-role');
     }
 
     public function updateRoles(User $user, User $targetUser): bool
     {
-        return $this->canManageRoles($user, $targetUser);
+        return $this->canManageRoles($user, $targetUser, 'user-update-role');
     }
 
-    private function canManageRoles(User $user, User $targetUser): bool
+    private function canManageRoles(User $user, User $targetUser, string $permission): bool
     {
-        if ($user->is($targetUser) || $targetUser->hasRole('admin')) {
-            return false;
-        }
-
-        return $user->hasRole('admin');
+        return $user->hasRole('admin')
+            && $user->hasPermissionTo($permission)
+            && ! $user->is($targetUser)
+            && ! $targetUser->hasRole('admin');
     }
 
 }

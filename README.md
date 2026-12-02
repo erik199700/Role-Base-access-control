@@ -44,7 +44,7 @@ Route aplikasi selain halaman guest dilindungi middleware `auth`. Prefix URL sep
 
 Relasi RBAC disimpan pada tabel `user_roles` dan `role_permissions`. Satu user dapat memiliki beberapa role, dan satu role dapat memiliki beberapa permission.
 
-Permission dashboard yang disediakan:
+Dashboard memakai satu route bersama (`/dashboard`). User yang memiliki beberapa role mendapatkan gabungan permission dari seluruh role tersebut; bagian dashboard yang ditampilkan mengikuti permission dashboard yang dimiliki:
 
 - `view-admin-dashboard`
 - `view-dosen-dashboard`
@@ -52,13 +52,19 @@ Permission dashboard yang disediakan:
 
 Seeder memberikan permission dashboard yang sesuai kepada role `dosen` dan `mahasiswa`. Permission lain yang digunakan aplikasi antara lain `setting-profiles`, `update-profiles`, `view-user`, `view-role`, dan `view-permission`.
 
-Route resource menggunakan middleware `permission` untuk memetakan action dan nama resource ke permission. Contohnya, `admin.role.index` membutuhkan `view-role` dan `admin.user.destroy` membutuhkan `delete-user`. Route non-resource menggunakan permission eksplisit, misalnya `permission:view-dosen-dashboard` atau `permission:role-edit-permission`.
+Route resource menggunakan middleware `permission` untuk memetakan action dan nama resource ke permission. Contohnya, `admin.role.index` membutuhkan `view-role` dan `admin.user.destroy` membutuhkan `delete-user`. Route non-resource menggunakan permission eksplisit. Pada dashboard bersama, pemisah `|` berarti pengguna cukup memiliki salah satu permission yang disebutkan. Route dashboard lama (`/admin/dashboard`, `/dosen/dashboard`, dan `/mahasiswa/dashboard`) mengalihkan pengguna ke `/dashboard` setelah memeriksa permission masing-masing.
 
-### Perilaku akses saat ini
+### Pembagian permission bawaan
 
-Pemeriksaan permission memiliki bypass untuk role `admin`: middleware `CheckPermissionMiddleware` meneruskan request admin tanpa memeriksa slug permission, dan `User::hasPermissionTo()` juga mengembalikan `true` untuk admin. Selain itu, `RolePermissionSeeder` memberikan semua permission yang ada kepada role admin.
+`RolePermissionSeeder` menyinkronkan permission role bawaan:
 
-Akibatnya, permission dashboard yang berbeda membatasi role dosen dan mahasiswa sesuai permission yang diberikan, tetapi **saat ini tidak membatasi admin** untuk membuka dashboard dosen atau mahasiswa. Prefix route saja tidak mencegah akses tersebut.
+- `admin` mendapat permission dari modul `user`, `role`, dan `permission`, serta `view-admin-dashboard`. Termasuk permission pengaturan profil admin.
+- `dosen` hanya mendapat `setting-profiles`, `update-profiles`, dan `view-dosen-dashboard`.
+- `mahasiswa` hanya mendapat `setting-profiles`, `update-profiles`, dan `view-mahasiswa-dashboard`.
+
+Tidak ada bypass permission untuk role `admin`: middleware dan policy tetap memeriksa permission eksplisit. Pengelolaan user, role, dan permission mensyaratkan role `admin` sekaligus permission untuk tindakan terkait. Karena satu user dapat memiliki beberapa role, user dengan role dosen dan mahasiswa akan memiliki akses ke kedua bagian dashboard, tetapi tidak otomatis mendapat akses pengelolaan inti.
+
+Dashboard bersama menampilkan ringkasan admin hanya jika user memiliki `view-admin-dashboard`; bagian dosen dan mahasiswa ditampilkan sesuai permission masing-masing. URL dashboard lama (`/admin/dashboard`, `/dosen/dashboard`, dan `/mahasiswa/dashboard`) tetap mengalihkan ke dashboard bersama setelah permission masing-masing diperiksa.
 
 Aturan akses tambahan:
 
@@ -76,10 +82,10 @@ Aturan akses tambahan:
 
 1. `RoleSeeder` membuat role `admin`, `dosen`, dan `mahasiswa`.
 2. `PermissionSeeder` membuat permission bawaan.
-3. `RolePermissionSeeder` memberikan permission dashboard kepada dosen dan mahasiswa serta memberikan seluruh permission kepada admin.
+3. `RolePermissionSeeder` menyinkronkan permission bawaan admin, dosen, dan mahasiswa sesuai daftar di atas.
 4. `UserSeeder` membuat atau memperbarui user admin dari variabel konfigurasi.
 
-Konfigurasikan `ADMIN_NAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` di `.env` sebelum menjalankan seeder. Password admin harus 12–64 karakter. Menjalankan seeder lagi dapat memperbarui nama, email, dan password akun admin berdasarkan nilai konfigurasi saat itu.
+Konfigurasikan `ADMIN_NAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` di `.env` sebelum menjalankan seeder. Password admin harus 12–64 karakter. Menjalankan seeder lagi dapat memperbarui nama, email, dan password akun admin berdasarkan nilai konfigurasi saat itu. Untuk menerapkan ulang pembagian permission pada database yang sudah ada, jalankan `php artisan db:seed --class=RolePermissionSeeder`. Seeder ini mengganti seluruh assignment permission pada role bawaan tersebut; assignment khusus yang pernah ditambahkan ke role admin/dosen/mahasiswa akan disinkronkan kembali sesuai aturan di atas.
 
 ## Instalasi lokal di Windows
 

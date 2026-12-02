@@ -402,7 +402,7 @@ class RbacAccessTest extends TestCase
         ]);
     }
 
-    public function test_admin_can_access_role_panel_without_role_permissions(): void
+    public function test_admin_without_view_role_permission_cannot_access_role_panel(): void
     {
         $adminRole = Role::create([
             'nama' => 'Admin',
@@ -413,7 +413,7 @@ class RbacAccessTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.role.index'))
-            ->assertOk();
+            ->assertForbidden();
     }
 
     public function test_role_slug_does_not_change_when_role_name_is_updated(): void
@@ -422,6 +422,11 @@ class RbacAccessTest extends TestCase
             'nama' => 'Admin',
             'slug' => 'admin',
         ]);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'Edit Role',
+            'slug' => 'edit-role',
+            'modul' => 'Role',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
 
@@ -445,6 +450,11 @@ class RbacAccessTest extends TestCase
             'nama' => 'Admin',
             'slug' => 'admin',
         ]);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'Edit Permission',
+            'slug' => 'edit-permission',
+            'modul' => 'Permission',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
 
@@ -479,6 +489,11 @@ class RbacAccessTest extends TestCase
             'nama' => 'Admin',
             'slug' => 'admin',
         ]);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'Edit Permission',
+            'slug' => 'edit-permission',
+            'modul' => 'Permission',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
 
@@ -513,6 +528,11 @@ class RbacAccessTest extends TestCase
             'nama' => 'Admin',
             'slug' => 'admin',
         ]);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'Create Role',
+            'slug' => 'create-role',
+            'modul' => 'Role',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
 
@@ -568,6 +588,11 @@ class RbacAccessTest extends TestCase
             'nama' => 'Admin',
             'slug' => 'admin',
         ]);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'View User',
+            'slug' => 'view-user',
+            'modul' => 'User',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
 
@@ -587,6 +612,11 @@ class RbacAccessTest extends TestCase
             'nama' => 'Admin',
             'slug' => 'admin',
         ]);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'View Role',
+            'slug' => 'view-role',
+            'modul' => 'Role',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
 
@@ -606,6 +636,11 @@ class RbacAccessTest extends TestCase
             'nama' => 'Admin',
             'slug' => 'admin',
         ]);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'View Permission',
+            'slug' => 'view-permission',
+            'modul' => 'Permission',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
 
@@ -837,6 +872,11 @@ class RbacAccessTest extends TestCase
     public function test_admin_can_remove_all_roles_when_roles_field_is_null(): void
     {
         $adminRole = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'Update User Role',
+            'slug' => 'user-update-role',
+            'modul' => 'User',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
 
@@ -1051,6 +1091,11 @@ class RbacAccessTest extends TestCase
     public function test_permission_update_requires_name_and_module(): void
     {
         $adminRole = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'Edit Permission',
+            'slug' => 'edit-permission',
+            'modul' => 'Permission',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
         $permission = Permission::create([
@@ -1324,12 +1369,17 @@ class RbacAccessTest extends TestCase
         ]);
     }
 
-    public function test_admin_can_see_delete_action_without_a_delete_role_permission_record(): void
+    public function test_admin_without_delete_role_permission_cannot_see_or_use_delete_action(): void
     {
         $adminRole = Role::create([
             'nama' => 'Admin',
             'slug' => 'admin',
         ]);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'View Role',
+            'slug' => 'view-role',
+            'modul' => 'Role',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
         $targetRole = Role::create([
@@ -1340,15 +1390,14 @@ class RbacAccessTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.role.index'))
             ->assertOk()
-            ->assertSee('Hapus role Mahasiswa')
+            ->assertDontSee('Hapus role Mahasiswa')
             ->assertDontSee('Hapus role Admin');
 
         $this->actingAs($admin)
             ->delete(route('admin.role.destroy', $targetRole))
-            ->assertRedirect()
-            ->assertSessionHas('success', 'Role berhasil dihapus.');
+            ->assertForbidden();
 
-        $this->assertDatabaseMissing('roles', ['id' => $targetRole->id]);
+        $this->assertDatabaseHas('roles', ['id' => $targetRole->id]);
     }
 
     public function test_role_in_use_by_a_user_can_be_deleted_and_detached(): void
@@ -1389,6 +1438,11 @@ class RbacAccessTest extends TestCase
     public function test_admin_cannot_delete_the_admin_role(): void
     {
         $adminRole = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'Delete Role',
+            'slug' => 'delete-role',
+            'modul' => 'Role',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
 
@@ -1403,6 +1457,16 @@ class RbacAccessTest extends TestCase
     public function test_admin_cannot_assign_admin_role_to_another_user(): void
     {
         $adminRole = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'Edit User Roles',
+            'slug' => 'user-edit-role',
+            'modul' => 'User',
+        ]));
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'Update User Roles',
+            'slug' => 'user-update-role',
+            'modul' => 'User',
+        ]));
         $mahasiswaRole = Role::create(['nama' => 'Mahasiswa', 'slug' => 'mahasiswa']);
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);

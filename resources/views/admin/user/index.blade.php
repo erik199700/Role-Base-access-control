@@ -19,7 +19,7 @@
       input-id="userSearch"
       label="Cari user"
       placeholder="Nama atau email..." />
-    @if ($isAdmin || $userPermissions->contains('create-user'))
+    @if ($isAdmin && $userPermissions->contains('create-user'))
     <a href="{{ route('admin.user.create') }}" class="admin-create-btn text-decoration-none">
       Tambah User
     </a>
@@ -65,9 +65,16 @@
           @php
             $isAdminRole = $user->roles->contains('slug', 'admin');
             $isCurrentUser = auth()->user()->is($user);
-            $canManageRoles = $isAdmin && !$isCurrentUser && !$isAdminRole;
-            $canEditUser = ($isAdmin || $userPermissions->contains('edit-user')) && !$isAdminRole;
-            $canDeleteUser = $isAdmin && !$isAdminRole && !$isCurrentUser;
+            $canManageRoles = $isAdmin
+                && $userPermissions->contains('user-edit-role')
+                && $userPermissions->contains('user-update-role')
+                && !$isCurrentUser
+                && !$isAdminRole;
+            $canEditUser = $userPermissions->contains('edit-user') && !$isAdminRole;
+            $canDeleteUser = $isAdmin
+                && $userPermissions->contains('delete-user')
+                && !$isAdminRole
+                && !$isCurrentUser;
           @endphp
           <tr>
             <td class="admin-table-index">{{ $users->firstItem() + $loop->index }}</td>

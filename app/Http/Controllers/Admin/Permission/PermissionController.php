@@ -42,7 +42,7 @@ class PermissionController extends Controller
         $query = Permission::query();
         $user = $request->user();
         $isAdmin = $user->hasRole('admin');
-        $userPermissions = $isAdmin ? $user->getPermissionSlugs() : collect();
+        $userPermissions = $user->getPermissionSlugs();
 
         if ($isAdmin) {
             $query->withCount('roles');

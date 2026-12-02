@@ -53,9 +53,9 @@ class RegistrationTest extends TestCase
         $this->post(route('login.store'), [
             'email' => 'mahasiswa.baru@example.test',
             'password' => 'Strong@123Ab',
-        ])->assertRedirect(route('mahasiswa.dashboard'));
+        ])->assertRedirect(route('dashboard'));
 
-        $this->get(route('mahasiswa.dashboard'))->assertOk();
+        $this->get(route('dashboard'))->assertOk();
     }
 
     public function test_registration_does_not_create_user_when_mahasiswa_role_is_missing(): void

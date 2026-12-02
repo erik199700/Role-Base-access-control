@@ -113,6 +113,7 @@ class RbacModelTest extends TestCase
         DB::flushQueryLog();
         DB::enableQueryLog();
         $this->assertTrue($user->hasPermissionTo('view-attendance'));
+        $this->assertSame(['view-attendance'], $user->getPermissionSlugs()->all());
         $this->assertCount(0, DB::getQueryLog());
         DB::disableQueryLog();
     }

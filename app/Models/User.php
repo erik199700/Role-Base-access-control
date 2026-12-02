@@ -89,24 +89,15 @@ class User extends Authenticatable
             ->where('slug', $role)
             ->exists();
     }
-    // redirect route 
+    // Redirect ke dashboard bersama setelah login.
     public function getDashboardRouteName(): string
     {
-        return match (true) {
-            $this->hasRole('admin') => 'admin.dashboard',
-            $this->hasRole('dosen') => 'dosen.dashboard',
-            $this->hasRole('mahasiswa') => 'mahasiswa.dashboard',
-            default => 'admin.dashboard',
-        };
+        return 'dashboard';
     }
 
-    /** Admin melewati pemeriksaan permission; pengguna lain mewarisinya dari role. */
+    /** Permission pengguna merupakan gabungan permission dari seluruh role-nya. */
     public function hasPermissionTo(string $permission): bool
     {
-        if ($this->hasRole('admin')) {
-            return true;
-        }
-
         if (
             $this->relationLoaded('roles')
             && $this->roles->every(
@@ -131,10 +122,38 @@ class User extends Authenticatable
             ->exists();
     }
 
+    /** @param list<string> $permissions */
+    public function hasAnyPermissionTo(array $permissions): bool
+    {
+        foreach ($permissions as $permission) {
+            if ($this->hasPermissionTo($permission)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function getPermissionSlugs(): Collection
     {
-        if ($this->hasRole('admin')) {
-            return Permission::query()->orderBy('slug')->pluck('slug');
+        if (
+            $this->relationLoaded('roles')
+            && $this->roles->every(
+                fn (Role $role): bool => array_key_exists('slug', $role->getAttributes())
+                    && $role->relationLoaded('permissions')
+                    && $role->permissions->every(
+                        fn (Permission $permission): bool => array_key_exists(
+                            'slug',
+                            $permission->getAttributes()
+                        )
+                    )
+            )
+        ) {
+            return $this->roles
+                ->flatMap(fn (Role $role): Collection => $role->permissions->pluck('slug'))
+                ->unique()
+                ->sort()
+                ->values();
         }
 
         return Permission::query()

@@ -18,6 +18,16 @@ class SecurityHardeningTest extends TestCase
     public function test_admin_accounts_cannot_be_edited_or_deleted(): void
     {
         $adminRole = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'Edit User',
+            'slug' => 'edit-user',
+            'modul' => 'User',
+        ]));
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'Delete User',
+            'slug' => 'delete-user',
+            'modul' => 'User',
+        ]));
         $actingAdmin = User::factory()->create();
         $actingAdmin->assignRole($adminRole);
 
@@ -62,33 +72,90 @@ class SecurityHardeningTest extends TestCase
         $this->assertDatabaseCount('roles', 3);
     }
 
-    public function test_role_permission_seeder_preserves_non_admin_permissions(): void
+    public function test_role_permission_seeder_assigns_only_allowed_permissions_per_role(): void
     {
         $adminRole = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
         $dosenRole = Role::create(['nama' => 'Dosen', 'slug' => 'dosen']);
         $mahasiswaRole = Role::create(['nama' => 'Mahasiswa', 'slug' => 'mahasiswa']);
-        $permission = Permission::create([
+        Permission::create([
             'nama' => 'View Attendance',
             'slug' => 'view-attendance',
             'modul' => 'Attendance',
         ]);
-        foreach (['admin', 'dosen', 'mahasiswa'] as $dashboardRole) {
-            Permission::create([
-                'nama' => 'View '.ucfirst($dashboardRole).' Dashboard',
-                'slug' => 'view-'.$dashboardRole.'-dashboard',
-                'modul' => 'app',
-            ]);
-        }
-        $dosenRole->givePermissionTo($permission);
-        $mahasiswaRole->givePermissionTo($permission);
 
+        (new PermissionSeeder)->run();
         (new RolePermissionSeeder)->run();
 
-        $this->assertTrue($dosenRole->fresh()->hasPermissionTo('view-attendance'));
-        $this->assertTrue($mahasiswaRole->fresh()->hasPermissionTo('view-attendance'));
-        $this->assertTrue($adminRole->fresh()->hasPermissionTo('view-attendance'));
-        $this->assertTrue($dosenRole->fresh()->hasPermissionTo('view-dosen-dashboard'));
-        $this->assertTrue($mahasiswaRole->fresh()->hasPermissionTo('view-mahasiswa-dashboard'));
+        $this->assertEqualsCanonicalizing([
+            'view-admin-dashboard',
+            'setting-profiles',
+            'update-profiles',
+            'view-user',
+            'create-user',
+            'edit-user',
+            'delete-user',
+            'user-edit-role',
+            'user-update-role',
+            'view-role',
+            'create-role',
+            'edit-role',
+            'delete-role',
+            'role-edit-permission',
+            'role-update-permission',
+            'view-permission',
+            'create-permission',
+            'edit-permission',
+            'delete-permission',
+        ], $adminRole->fresh()->permissions()->pluck('slug')->all());
+        $this->assertEqualsCanonicalizing([
+            'view-dosen-dashboard',
+            'setting-profiles',
+            'update-profiles',
+        ], $dosenRole->fresh()->permissions()->pluck('slug')->all());
+        $this->assertEqualsCanonicalizing([
+            'view-mahasiswa-dashboard',
+            'setting-profiles',
+            'update-profiles',
+        ], $mahasiswaRole->fresh()->permissions()->pluck('slug')->all());
+    }
+
+    public function test_admin_role_does_not_bypass_missing_permissions(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::create(['nama' => 'Admin', 'slug' => 'admin']));
+
+        $this->actingAs($admin)
+            ->get(route('admin.user.index'))
+            ->assertForbidden();
+
+        $this->get(route('dashboard'))
+            ->assertForbidden();
+    }
+
+    public function test_seeded_admin_can_manage_core_modules_but_only_sees_admin_dashboard_section(): void
+    {
+        (new RoleSeeder)->run();
+        (new PermissionSeeder)->run();
+        (new RolePermissionSeeder)->run();
+
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::where('slug', 'admin')->firstOrFail());
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Total User')
+            ->assertDontSee('Area dosen')
+            ->assertDontSee('Area mahasiswa')
+            ->assertViewHas('counts', fn (array $counts): bool => (int) $counts['users'] === 1
+                && (int) $counts['roles'] === 3
+                && (int) $counts['permissions'] === 21);
+
+        $this->get(route('admin.user.index'))->assertOk();
+        $this->get(route('admin.role.index'))->assertOk();
+        $this->get(route('admin.permission.index'))->assertOk();
+        $this->get(route('dosen.dashboard'))->assertForbidden();
+        $this->get(route('mahasiswa.dashboard'))->assertForbidden();
     }
 
     public function test_permission_seeder_creates_default_permissions(): void

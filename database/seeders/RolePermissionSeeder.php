@@ -13,15 +13,57 @@ class RolePermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = Role::where('slug', 'admin')->firstOrFail();
-        $dosenDashboard = Permission::where('slug', 'view-dosen-dashboard')->firstOrFail();
-        $mahasiswaDashboard = Permission::where('slug', 'view-mahasiswa-dashboard')->firstOrFail();
+        $dosenPermissions = [
+            'view-dosen-dashboard',
+            'setting-profiles',
+            'update-profiles',
+        ];
 
-        Role::where('slug', 'dosen')->firstOrFail()->givePermissionTo($dosenDashboard);
-        Role::where('slug', 'mahasiswa')->firstOrFail()->givePermissionTo($mahasiswaDashboard);
+        $mahasiswaPermissions = [
+            'view-mahasiswa-dashboard',
+            'setting-profiles',
+            'update-profiles',
+        ];
 
-        // Admin memiliki seluruh permission sistem.
-        $admin->permissions()->sync(Permission::pluck('id')->toArray());
+        $adminPermissionIds = Permission::query()
+            ->get(['id', 'modul'])
+            ->filter(fn (Permission $permission): bool => in_array(
+                strtolower($permission->modul),
+                ['user', 'role', 'permission'],
+                true
+            ))
+            ->pluck('id')
+            ->all();
+        $adminPermissionIds[] = Permission::where('slug', 'view-admin-dashboard')
+            ->firstOrFail()
+            ->id;
 
+        Role::where('slug', 'admin')
+            ->firstOrFail()
+            ->syncPermissions(array_values(array_unique($adminPermissionIds)));
+
+        Role::where('slug', 'dosen')
+            ->firstOrFail()
+            ->syncPermissions($this->permissionIds($dosenPermissions));
+
+        Role::where('slug', 'mahasiswa')
+            ->firstOrFail()
+            ->syncPermissions($this->permissionIds($mahasiswaPermissions));
+    }
+
+    /**
+     * @param list<string> $slugs
+     * @return list<int>
+     */
+    private function permissionIds(array $slugs): array
+    {
+        $permissions = Permission::whereIn('slug', $slugs)->get(['id', 'slug'])->keyBy('slug');
+        $missing = array_diff($slugs, $permissions->keys()->all());
+
+        if ($missing !== []) {
+            throw new \RuntimeException('Permission belum tersedia: '.implode(', ', $missing));
+        }
+
+        return $permissions->pluck('id')->all();
     }
 }

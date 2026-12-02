@@ -27,12 +27,8 @@ class CheckPermissionMiddleware
             abort(403, 'Anda harus login untuk mengakses halaman ini.');
         }
 
-        // Muat role sekali agar pemeriksaan berikutnya memakai relasi yang sama.
-        $user->loadMissing('roles');
-
-        if ($user->hasRole('admin')) {
-            return $next($request);
-        }
+        // Muat permission role sekali agar pemeriksaan middleware dan view memakai relasi yang sama.
+        $user->loadMissing('roles.permissions');
 
         /*
          * Jika Permission tidak diberikan secara langsung
@@ -95,9 +91,9 @@ class CheckPermissionMiddleware
             $permission = $prefix.'-'.Str::kebab($resource);
         }
 
-        // Memeriksa apakah pengguna memiliki Permission tersebut.
-        // Jika tidak memiliki, akses ditolak.
-        if (! $user->hasPermissionTo($permission)) {
+        // Pemisah | berarti pengguna cukup memiliki salah satu permission.
+        $permissions = array_filter(explode('|', $permission));
+        if (! $user->hasAnyPermissionTo($permissions)) {
             abort(403, 'Anda tidak memiliki izin mengakses halaman ini!');
         }
 

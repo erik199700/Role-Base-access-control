@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Role;
+use App\Models\Permission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -62,6 +63,11 @@ class FormRequestMessagesTest extends TestCase
     public function test_role_form_validation_messages_are_in_indonesian(): void
     {
         $adminRole = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
+        $adminRole->givePermissionTo(Permission::create([
+            'nama' => 'Create Role',
+            'slug' => 'create-role',
+            'modul' => 'Role',
+        ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
 
@@ -78,6 +84,17 @@ class FormRequestMessagesTest extends TestCase
     public function test_search_validation_messages_are_in_indonesian_for_all_rbac_tables(): void
     {
         $adminRole = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
+        foreach ([
+            ['View User', 'view-user', 'User'],
+            ['View Role', 'view-role', 'Role'],
+            ['View Permission', 'view-permission', 'Permission'],
+        ] as [$name, $slug, $module]) {
+            $adminRole->givePermissionTo(Permission::create([
+                'nama' => $name,
+                'slug' => $slug,
+                'modul' => $module,
+            ]));
+        }
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
         $query = str_repeat('a', 101);

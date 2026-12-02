@@ -7,14 +7,13 @@
   <div class="page-heading">
     <div>
       <h1 class="page-title">Dashboard</h1>
-      <p class="page-subtitle">Ringkasan data akses sistem RBAC</p>
+      <p class="page-subtitle">Ringkasan fitur berdasarkan permission akun Anda</p>
     </div>
   </div>
 
   <div class="dashboard-content-grid">
+    @if ($canViewAdminDashboard)
     <aside class="dashboard-summary" aria-label="Informasi dan jumlah data aplikasi">
-    
-
       <article class="dashboard-card stat-card dashboard-stat-card users">
         <div class="dashboard-stat-heading">
           <p class="stat-label">Total User</p>
@@ -57,6 +56,15 @@
         </svg>
       </article>
     </aside>
+    @endif
+
+    @if (auth()->user()->hasPermissionTo('view-dosen-dashboard'))
+      @include('dosen.dashboard')
+    @endif
+
+    @if (auth()->user()->hasPermissionTo('view-mahasiswa-dashboard'))
+      @include('mahasiswa.dashboard')
+    @endif
   </div>
 </div>
 @endsection

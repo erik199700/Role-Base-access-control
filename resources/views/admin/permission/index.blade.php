@@ -19,7 +19,7 @@
       input-id="permissionSearch"
       label="Cari permission"
       placeholder="Nama, modul, atau slug..." />
-    @if ($isAdmin)
+    @if ($isAdmin && $userPermissions->contains('create-permission'))
     <a href="{{ route('admin.permission.create') }}" class="admin-create-btn text-decoration-none">
       Tambah Permission
     </a>
@@ -38,6 +38,10 @@
     if ($isAdmin) {
       $tableColumns['roles_count'] = 'Jumlah Role';
     }
+    $showActions = $isAdmin && $userPermissions->intersect([
+      'edit-permission',
+      'delete-permission',
+    ])->isNotEmpty();
   @endphp
   <div class="admin-table-card" id="table-search-results" data-live-search-results data-admin-data-table="permissions">
 
@@ -65,6 +69,8 @@
             <x-admin.table-sort-header label="Dibuat pada" field="created_at" :sort="$sort" :direction="$direction" :mobile-hidden="true" />
             @if ($isAdmin)
               <th scope="col" data-column-key="roles_count" data-mobile-hidden="true">Jumlah Role</th>
+            @endif
+            @if ($showActions)
               <th scope="col" class="admin-table-actions-cell">Aksi</th>
             @endif
           </tr>
@@ -86,6 +92,8 @@
 
             @if ($isAdmin)
             <td data-column-key="roles_count" data-mobile-hidden="true">{{ $permission->roles_count }}</td>
+            @endif
+            @if ($showActions)
             <td class="text-center admin-table-actions-cell">
               @if ($canEditPermission || $canDeletePermission)
                 <x-admin.table-actions :label="'Aksi permission ' . $permission->nama">
@@ -120,7 +128,7 @@
           </tr>
           @empty
             <tr>
-              <td colspan="{{ $isAdmin ? 7 : 5 }}" class="text-center text-muted py-4">
+              <td colspan="{{ $isAdmin ? 6 + (int) $showActions : 5 }}" class="text-center text-muted py-4">
                 {{ $search !== '' ? 'Tidak ada permission yang cocok dengan pencarian.' : 'Belum ada data permission.' }}
               </td>
             </tr>

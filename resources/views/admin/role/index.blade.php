@@ -19,7 +19,7 @@
       input-id="roleSearch"
       label="Cari role"
       placeholder="Nama role atau slug..." />
-    @if ($isAdmin)
+    @if ($isAdmin && $userPermissions->contains('create-role'))
     <a href="{{ route('admin.role.create') }}" class="admin-create-btn text-decoration-none">
       Tambah Role
     </a>
@@ -34,6 +34,11 @@
       $tableColumns['users_count'] = 'Jumlah User';
     }
     $tableColumns['permissions_count'] = 'Jumlah Permission';
+    $showActions = $isAdmin && $userPermissions->intersect([
+      'role-edit-permission',
+      'edit-role',
+      'delete-role',
+    ])->isNotEmpty();
   @endphp
   <div class="admin-table-card" id="table-search-results" data-live-search-results data-admin-data-table="roles">
 
@@ -61,7 +66,7 @@
               <th scope="col" data-column-key="users_count" data-mobile-hidden="true">Jumlah User</th>
             @endif
             <th scope="col" data-column-key="permissions_count">Jumlah Permission</th>
-            @if ($isAdmin)
+            @if ($showActions)
               <th scope="col" class="admin-table-actions-cell">Aksi</th>
             @endif
           </tr>
@@ -73,7 +78,7 @@
           @php
             $canManagePermissions = $userPermissions->contains('role-edit-permission');
             $canEditRole = $userPermissions->contains('edit-role');
-            $canDeleteRole = $isAdmin && $role->slug !== 'admin';
+            $canDeleteRole = $userPermissions->contains('delete-role') && $role->slug !== 'admin';
           @endphp
           <tr>
             <td class="admin-table-index">{{ $roles->firstItem() + $loop->index }}</td>
@@ -84,7 +89,7 @@
             @endif
             <td data-column-key="permissions_count">{{ $role->permissions_count }}</td>
 
-            @if ($isAdmin)
+            @if ($showActions)
             <td class="text-center admin-table-actions-cell">
               @if ($canManagePermissions || $canEditRole || $canDeleteRole)
                 <x-admin.table-actions :label="'Aksi role ' . $role->nama">
@@ -128,7 +133,7 @@
           </tr>
           @empty
             <tr>
-              <td colspan="{{ $isAdmin ? 6 : 4 }}" class="text-center text-muted py-4">
+              <td colspan="{{ $showActions ? 6 : ($isAdmin ? 5 : 4) }}" class="text-center text-muted py-4">
                 {{ $search !== '' ? 'Tidak ada role yang cocok dengan pencarian.' : 'Belum ada data role.' }}
               </td>
             </tr>
