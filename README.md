@@ -152,13 +152,17 @@ Test menggunakan `RefreshDatabase`, sehingga tabel pada database yang dikonfigur
 ## Screenshot
 
 ### Dashboard
+Name	Last commit message	Last commit date
+..
 
 ![Dashboard aplikasi RBAC](docs/screenshots/dashboard.jpg)
 
 ### Pengaturan permission untuk role
 
-![Pengaturan permission role admin](docs/screenshots/role-permissions.jpg)
+![Pengaturan permission role admin](docs/screenshots/PERMISSIONS.jpg)
+![Pengaturan permission role admin](docs/screenshots/PERMISSION.jpg)
 
 ### Pengaturan role untuk pengguna
+![Pengaturan role pengguna](docs/screenshots/USERS.jpg)
 
-![Pengaturan role pengguna](docs/screenshots/user-roles.jpg)
+![Pengaturan role pengguna](docs/screenshots/EDIT ROLE.jpg)
