@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Permission;
 
 use App\Http\Requests\IndonesianFormRequest;
+use App\Models\Permission;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 
@@ -13,11 +14,15 @@ class UpdatePermissionRequest extends IndonesianFormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $permission = $this->route('permission');
+
+        return $permission instanceof Permission
+            && ($this->user()?->can('update', $permission) ?? false);
     }
 
     protected function prepareForValidation(): void
     {
+        // Slug permission selalu mengikuti nama agar keduanya tidak menyimpang setelah diedit.
         $name = $this->input('nama');
 
         $this->merge([

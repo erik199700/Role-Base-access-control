@@ -52,6 +52,7 @@
         </div>
 
        @if (auth()->user()->hasPermissionTo('user-edit-role'))
+            {{-- Role admin tidak disediakan oleh controller untuk assignment ke user lain. --}}
             <form action="{{ route('admin.user.roles.update', $user->id) }}"
               method="POST">
 

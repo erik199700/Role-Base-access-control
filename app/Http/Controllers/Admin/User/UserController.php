@@ -49,6 +49,7 @@ class UserController extends Controller
         $query = User::select(['id', 'name', 'email', 'created_at'])
             ->with('roles:id,nama,slug');
 
+        // Selain admin, daftar hanya memuat akun milik pengguna yang sedang login.
         if (! $isAdmin) {
             $query->whereKey($authenticatedUser->getKey());
         }
@@ -82,8 +83,6 @@ class UserController extends Controller
 
     public function store(UserCreateRequest $request): RedirectResponse
     {
-        Gate::authorize('create', User::class);
-
         User::create($request->validated());
 
         if ($request->input('after_create') === 'create_another') {
@@ -102,11 +101,10 @@ class UserController extends Controller
 
     public function update(UserUpdateRequest $request, User $user): RedirectResponse
     {
-        Gate::authorize('update', $user);
-
         $validated = $request->validated();
 
         if (! $request->filled('password')) {
+            // Field password kosong berarti kata sandi tidak diminta untuk diubah.
             unset($validated['password']);
         }
 
@@ -117,6 +115,7 @@ class UserController extends Controller
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
+        // Berikan pesan yang jelas sebelum policy menolak penghapusan akun sendiri.
         if ($request->user()->is($user)) {
             return back()->with('error', 'Tidak dapat menghapus akun sendiri.');
         }
@@ -132,6 +131,7 @@ class UserController extends Controller
     {
         Gate::authorize('editRoles', $user);
 
+        // Role admin adalah role sistem dan tidak dapat diberikan lewat formulir user biasa.
         $roles = Role::where('slug', '!=', 'admin')->orderBy('nama')->get();
         $userRoleIds = $user->roles()
             ->pluck('roles.id')
@@ -146,16 +146,16 @@ class UserController extends Controller
 
     public function updateRoles(UserRoleRequest $request, User $user): RedirectResponse
     {
-        Gate::authorize('updateRoles', $user);
-
         $roles = array_map('intval', $request->validated('roles') ?? []);
 
+        // Validasi ulang di sisi server untuk menolak penyisipan ID role admin secara manual.
         if ($roles !== [] && Role::whereKey($roles)->where('slug', 'admin')->exists()) {
             return back()
                 ->withErrors(['roles' => 'Role admin hanya boleh dimiliki admin sistem dan tidak dapat diberikan kepada user lain.'])
                 ->withInput();
         }
 
+        // Perubahan pivot role diterapkan sebagai satu operasi atomik.
         DB::transaction(function () use ($user, $roles): void {
             $user->syncRoles($roles);
         });

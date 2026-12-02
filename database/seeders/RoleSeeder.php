@@ -28,7 +28,7 @@ class RoleSeeder extends Seeder
         ];
 
         foreach ($roles as $role) {
-
+            // Seeder dapat dijalankan berulang tanpa membuat role duplikat.
             Role::firstOrCreate(
                 ['slug' => $role['slug']],
                 ['nama' => $role['nama']],

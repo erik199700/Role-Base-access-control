@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Permission;
 
 use App\Http\Requests\IndonesianFormRequest;
+use App\Models\Permission;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -13,7 +14,7 @@ class CreatePermissionRequest extends IndonesianFormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', Permission::class) ?? false;
     }
 
     protected function prepareForValidation(): void

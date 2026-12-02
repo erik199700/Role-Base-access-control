@@ -42,6 +42,7 @@ class RolePermissionSeeder extends Seeder
             'setting-profiles',
         ];
 
+        // syncPermissions menjadikan daftar seeder sebagai assignment lengkap untuk tiap role.
         Role::where('slug', 'admin')
             ->firstOrFail()
             ->syncPermissions($this->permissionIds($adminPermissions));
@@ -61,6 +62,7 @@ class RolePermissionSeeder extends Seeder
      */
     private function permissionIds(array $slugs): array
     {
+        // Gagal eksplisit jika daftar permission belum disediakan oleh PermissionSeeder.
         $permissions = Permission::whereIn('slug', $slugs)->get(['id', 'slug'])->keyBy('slug');
         $missing = array_diff($slugs, $permissions->keys()->all());
 

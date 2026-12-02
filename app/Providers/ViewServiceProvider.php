@@ -23,6 +23,7 @@ class ViewServiceProvider extends ServiceProvider
         View::composer('components.sidebar', function ($view) {
             $user = auth()->user();
 
+            // Sidebar hanya memakai slug untuk menampilkan menu; route tetap mengotorisasi aksesnya.
             $permission = $user ? $user->getPermissionSlugs() : collect();
             $view->with('userPermissions', $permission);
         });

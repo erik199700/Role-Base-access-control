@@ -29,6 +29,7 @@ class AuthController extends Controller
     {
         $validated = $request->validated();
 
+        // Pembuatan akun dan pemberian role harus berhasil bersama-sama atau dibatalkan bersama-sama.
         $user = DB::transaction(function () use ($validated): User {
             $mahasiswaRole = Role::where('slug', 'mahasiswa')->first();
 
@@ -49,6 +50,7 @@ class AuthController extends Controller
     {
         $request->authentication();
 
+        // Rotasi ID sesi setelah autentikasi mencegah penggunaan ulang sesi sebelum login.
         $request->session()->regenerate();
 
         $user = Auth::user();
@@ -61,6 +63,7 @@ class AuthController extends Controller
     {
         Auth::guard('web')->logout();
 
+        // Hapus sesi lama dan token CSRF agar data autentikasi tidak tertinggal.
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();

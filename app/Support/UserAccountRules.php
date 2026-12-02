@@ -7,6 +7,7 @@ use Illuminate\Validation\Rules\Password;
 
 final class UserAccountRules
 {
+    /** Memusatkan aturan agar request pembuatan user admin tidak menduplikasi validasi akun. */
     public static function creation(): array
     {
         return [
@@ -18,6 +19,7 @@ final class UserAccountRules
 
     public static function normalizeEmail(mixed $email): string
     {
+        // Email disimpan konsisten agar validasi unik dan login tidak peka kapitalisasi/spasi.
         return Str::lower(trim((string) $email));
     }
 }

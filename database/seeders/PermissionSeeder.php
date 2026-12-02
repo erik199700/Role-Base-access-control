@@ -41,6 +41,7 @@ class PermissionSeeder extends Seeder
         ];
 
         foreach ($permissions as $permission) {
+            // firstOrCreate menjaga nama/modul yang mungkin sudah disunting dari panel admin.
             Permission::firstOrCreate(
                 ['slug' => $permission['slug']],
 

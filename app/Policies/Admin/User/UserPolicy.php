@@ -23,6 +23,7 @@ class UserPolicy
             return false;
         }
 
+        // Akun admin tidak dapat dibuka oleh admin lain melalui pengelolaan user.
         if ($model->hasRole('admin')) {
             return $user->is($model);
         }
@@ -41,6 +42,7 @@ class UserPolicy
 
     public function edit(User $user, User $model): bool
     {
+        // Admin boleh mengubah user biasa; user lain hanya dapat mengubah dirinya sendiri.
         return ! $model->hasRole('admin')
             && $user->hasPermissionTo('edit-user')
             && ($user->hasRole('admin') || $user->is($model));
@@ -59,6 +61,7 @@ class UserPolicy
 
     public function editProfile(User $user, User $profile): bool
     {
+        // Pengaturan profil hanya berlaku untuk akun yang sedang login.
         return $user->is($profile)
             && $user->hasPermissionTo('setting-profiles');
     }
@@ -74,6 +77,7 @@ class UserPolicy
      */
     public function delete(User $user, User $model): bool
     {
+        // Mencegah penghapusan akun sendiri maupun akun admin.
         return $user->hasRole('admin')
             && $user->hasPermissionTo('delete-user')
             && ! $user->is($model)
@@ -107,6 +111,7 @@ class UserPolicy
 
     private function canManageRoles(User $user, User $targetUser): bool
     {
+        // Role hanya dapat dikelola admin untuk user lain yang bukan admin.
         return $user->hasRole('admin')
             && $user->hasPermissionTo('user-edit-role')
             && ! $user->is($targetUser)

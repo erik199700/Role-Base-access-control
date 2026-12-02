@@ -29,6 +29,7 @@
 
   <!-- TABLE CARD -->
   @php
+    // Kolom jumlah user dan aksi pengelolaan hanya relevan bagi admin.
     $tableColumns = ['nama' => 'Nama Role', 'slug' => 'Slug'];
     if ($isAdmin) {
       $tableColumns['users_count'] = 'Jumlah User';
@@ -76,6 +77,7 @@
         <tbody>
           @forelse ($roles as $role)
           @php
+            // Role admin tetap tidak dapat dihapus meskipun aksi delete tersedia bagi admin.
             $canManagePermissions = $userPermissions->contains('role-edit-permission');
             $canEditRole = $userPermissions->contains('edit-role');
             $canDeleteRole = $userPermissions->contains('delete-role') && $role->slug !== 'admin';

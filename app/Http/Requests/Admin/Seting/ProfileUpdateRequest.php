@@ -33,6 +33,7 @@ class ProfileUpdateRequest extends IndonesianFormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($this->user()->getKey()),
             ],
+            // Kata sandi saat ini hanya diminta jika pengguna mengisi kata sandi baru.
             'current_password' => $this->filled('password')
                 ? ['required', 'current_password']
                 : ['nullable'],

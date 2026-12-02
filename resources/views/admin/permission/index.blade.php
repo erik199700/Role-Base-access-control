@@ -29,6 +29,7 @@
 
   <!-- TABLE CARD -->
   @php
+    // Statistik assignment dan aksi pengelolaan permission hanya ditampilkan kepada admin.
     $tableColumns = [
       'nama' => 'Nama',
       'modul' => 'Modul',

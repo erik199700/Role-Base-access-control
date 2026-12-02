@@ -47,6 +47,7 @@ class PermissionController extends Controller
         if ($isAdmin) {
             $query->withCount('roles');
         } else {
+            // Pengguna non-admin hanya melihat permission yang diwarisi dari role miliknya.
             $query->whereHas('roles.users', function (Builder $users) use ($user): void {
                 $users->whereKey($user->getKey());
             });
@@ -89,10 +90,9 @@ class PermissionController extends Controller
      */
     public function store(CreatePermissionRequest $request): RedirectResponse
     {
-        Gate::authorize('create', Permission::class);
-
         $validated = $request->validated();
 
+        // Permission baru diberikan ke admin dalam transaksi agar tidak tersimpan tanpa assignment awal.
         DB::transaction(function () use ($validated) {
             $roleAdmin = Role::where('slug', 'admin')->first();
 
@@ -127,8 +127,6 @@ class PermissionController extends Controller
      */
     public function update(UpdatePermissionRequest $request, Permission $permission): RedirectResponse
     {
-        Gate::authorize('update', $permission);
-
         $permission->update($request->validated());
 
         return redirect()->route('admin.permission.index')->with('success', 'Permission berhasil diperbarui.');

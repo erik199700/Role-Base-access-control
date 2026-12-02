@@ -51,6 +51,7 @@
 
                     @foreach ($modulePermissions as $permission)
 
+                        {{-- Input lama diprioritaskan agar pilihan tetap terisi setelah validasi gagal. --}}
                         <label
                             class="permission-cell"
                             for="permission_{{ $permission->id }}"

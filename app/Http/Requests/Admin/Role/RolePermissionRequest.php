@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Role;
 
 use App\Http\Requests\IndonesianFormRequest;
+use App\Models\Role;
 use Illuminate\Validation\Rule;
 
 class RolePermissionRequest extends IndonesianFormRequest
@@ -12,7 +13,10 @@ class RolePermissionRequest extends IndonesianFormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $role = $this->route('role');
+
+        return $role instanceof Role
+            && ($this->user()?->can('updatePermissions', $role) ?? false);
     }
 
     /**
@@ -23,6 +27,7 @@ class RolePermissionRequest extends IndonesianFormRequest
     public function rules(): array
     {
         return [
+            // Tidak mengirim checkbox berarti menghapus seluruh permission dari role.
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['integer', 'distinct', Rule::exists('permissions', 'id')],
         ];

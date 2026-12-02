@@ -28,6 +28,7 @@ function setLoadingState(element, label) {
     return;
   }
 
+  // Simpan tampilan dan atribut awal agar state bisa dipulihkan saat halaman dari cache dipulihkan.
   loadingStates.set(element, {
     children: Array.from(element.childNodes, (node) => node.cloneNode(true)),
     className: element.getAttribute('class'),
@@ -55,6 +56,7 @@ function setLoadingState(element, label) {
   if (element instanceof HTMLAnchorElement) {
     element.setAttribute('aria-disabled', 'true');
   } else {
+    // Tunda disable agar browser tetap mengirim submitter dalam request form.
     requestAnimationFrame(() => {
       if (loadingStates.has(element)) {
         element.disabled = true;

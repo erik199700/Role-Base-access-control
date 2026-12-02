@@ -6,7 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\Concerns\HasSearch;
+use App\Policies\Admin\Permission\PermissionPolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 
+#[UsePolicy(PermissionPolicy::class)]
 class Permission extends Model
 {
     use HasSearch;
@@ -24,6 +27,7 @@ class Permission extends Model
 
     public function getRouteKeyName(): string
     {
+        // Slug menjadi identifier permission pada URL dan route model binding.
         return 'slug';
     }
 
@@ -31,14 +35,5 @@ class Permission extends Model
     {
         return $this->belongsToMany(Role::class, 'role_permissions');
     }
-
-//    public function scopeSearch(Builder $query, string $search): builder
-//    {
-//     return $query->where(function (Builder $query) use ($search): void {
-//         $query->where('nama', 'like', $search.'%')
-//             ->orWhere('modul', 'like', $search.'%')
-//             ->orWhere('slug', 'like', $search.'%');
-//     });
-//    }
 }
 

@@ -12,6 +12,7 @@
   </div>
 
   <div class="dashboard-content-grid">
+    {{-- Bagian dashboard dirender berdasarkan seluruh permission yang dimiliki lintas role. --}}
     @if ($canViewAdminDashboard)
     <aside class="dashboard-summary" aria-label="Informasi dan jumlah data aplikasi">
       <article class="dashboard-card stat-card dashboard-stat-card users">
@@ -58,11 +59,11 @@
     </aside>
     @endif
 
-    @if (auth()->user()->hasPermissionTo('view-dosen-dashboard'))
+    @if ($canViewDosenDashboard)
       @include('dosen.dashboard')
     @endif
 
-    @if (auth()->user()->hasPermissionTo('view-mahasiswa-dashboard'))
+    @if ($canViewMahasiswaDashboard)
       @include('mahasiswa.dashboard')
     @endif
   </div>

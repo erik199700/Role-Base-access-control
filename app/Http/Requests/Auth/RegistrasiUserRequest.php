@@ -19,6 +19,7 @@ class RegistrasiUserRequest extends IndonesianFormRequest
 
     protected function prepareForValidation(): void
     {
+        // Simpan email dalam bentuk kanonis agar akun duplikat beda kapitalisasi tidak lolos.
         $this->merge([
             'email' => Str::lower(trim((string) $this->input('email'))),
         ]);

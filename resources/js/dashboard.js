@@ -70,6 +70,7 @@ if (canvas instanceof HTMLCanvasElement) {
     },
   });
 
+  // Variabel CSS berubah saat tema diganti; sinkronkan warna chart tanpa membuat ulang chart.
   new MutationObserver(() => {
     const dataset = chart.data.datasets[0];
     dataset.backgroundColor = [

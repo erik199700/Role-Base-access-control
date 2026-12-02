@@ -14,6 +14,7 @@ class RolePolicy
 
     public function view(User $user, Role $role): bool
     {
+        // Admin dapat melihat semua role; pengguna lain hanya melihat role yang dimilikinya.
         return $user->hasPermissionTo('view-role')
             && ($user->hasRole('admin')
                 || $user->roles()->whereKey($role->getKey())->exists());
@@ -43,6 +44,7 @@ class RolePolicy
             && $user->hasPermissionTo('role-edit-permission');
     }
 
+    // Permission yang sama melindungi tampilan form dan penyimpanan perubahan.
     public function updatePermissions(User $user, Role $role): bool
     {
         return $user->hasRole('admin')

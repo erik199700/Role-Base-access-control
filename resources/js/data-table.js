@@ -14,6 +14,7 @@ function setColumnVisibility(tableRoot, columnKey, isVisible) {
 }
 
 function updateEmptyStateColspan(tableRoot) {
+  // Baris kosong harus mengikuti jumlah kolom yang masih terlihat.
   const visibleColumns = Array.from(tableRoot.querySelectorAll('thead th'))
     .filter((header) => !header.hidden && getComputedStyle(header).display !== 'none')
     .length;
@@ -24,6 +25,7 @@ function updateEmptyStateColspan(tableRoot) {
 }
 
 function initializeTable(tableRoot) {
+  // Preferensi pengguna berlaku selama halaman aktif, termasuk setelah hasil live search diganti.
   const visibilityOverrides = columnVisibilityOverridesByTable.get(tableRoot.dataset.adminDataTable);
 
   tableRoot.querySelectorAll('[data-table-column-toggle]').forEach((toggle) => {
@@ -139,6 +141,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 new MutationObserver((records) => {
+  // Live search mengganti DOM tabel; inisialisasi kembali kontrol pada tabel yang baru.
   records.forEach((record) => {
     record.addedNodes.forEach(initializeAddedTables);
   });

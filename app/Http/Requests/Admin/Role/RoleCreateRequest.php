@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Role;
 
 use App\Http\Requests\IndonesianFormRequest;
+use App\Models\Role;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -13,11 +14,12 @@ class RoleCreateRequest extends IndonesianFormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', Role::class) ?? false;
     }
 
     protected function prepareForValidation(): void
     {
+        // Slug yang diisi admin menjadi sumber utama; jika kosong, bentuk dari nama role.
         $source = $this->filled('slug') ? $this->input('slug') : $this->input('nama');
         $slug = filled($source) ? Str::slug($source) : null;
 

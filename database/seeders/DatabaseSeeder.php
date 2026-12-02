@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Urutan diperlukan: mapping role-permission dan akun admin bergantung pada data sebelumnya.
         $this->call([
             RoleSeeder::class,
             PermissionSeeder::class,

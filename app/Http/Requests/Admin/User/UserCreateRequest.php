@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\User;
 
 use App\Http\Requests\IndonesianFormRequest;
+use App\Models\User;
 use App\Support\UserAccountRules;
 
 class UserCreateRequest extends IndonesianFormRequest
@@ -12,7 +13,7 @@ class UserCreateRequest extends IndonesianFormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', User::class) ?? false;
     }
 
     protected function prepareForValidation(): void

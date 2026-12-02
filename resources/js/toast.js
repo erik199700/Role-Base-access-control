@@ -37,6 +37,7 @@ function showToast(type, message) {
     <div class="toast-progress"></div>
   `;
 
+  // Pesan berasal dari flash/validasi server, masukkan sebagai teks dan bukan markup HTML.
   toast.querySelector('.toast-content span').textContent = message;
   container.appendChild(toast);
 

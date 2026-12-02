@@ -21,6 +21,7 @@ document.querySelectorAll('form[data-live-search]').forEach((form) => {
     const url = new URL(form.action, window.location.href);
     const currentUrl = new URL(window.location.href);
 
+    // Pertahankan filter lain, tetapi pencarian baru selalu dimulai dari halaman pertama.
     currentUrl.searchParams.forEach((value, key) => {
       if (key !== input.name && key !== 'page') {
         url.searchParams.append(key, value);
@@ -35,6 +36,7 @@ document.querySelectorAll('form[data-live-search]').forEach((form) => {
 
     url.searchParams.delete('page');
     clearLink.hidden = query === '';
+    // Batalkan permintaan sebelumnya agar hasil lama tidak menimpa pencarian terbaru.
     activeRequest?.abort();
     activeRequest = new AbortController();
     form.setAttribute('aria-busy', 'true');
@@ -73,6 +75,7 @@ document.querySelectorAll('form[data-live-search]').forEach((form) => {
 
       setStatus('Pencarian gagal. Silakan coba kembali.', true);
     } finally {
+      // Hanya permintaan terakhir yang boleh menghapus indikator loading.
       if (currentRequestId === requestId) {
         form.removeAttribute('aria-busy');
         document.querySelector('[data-live-search-results]')?.removeAttribute('aria-busy');

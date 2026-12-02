@@ -15,11 +15,15 @@ class UserUpdateRequest extends IndonesianFormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $user = $this->route('user');
+
+        return $user instanceof User
+            && ($this->user()?->can('update', $user) ?? false);
     }
 
     protected function prepareForValidation(): void
     {
+        // Samakan format email sebelum validasi unik dan penyimpanan.
         $this->merge([
             'email' => Str::lower(trim((string) $this->input('email'))),
         ]);

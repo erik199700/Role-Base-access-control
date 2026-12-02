@@ -161,7 +161,7 @@ class SecurityHardeningTest extends TestCase
             ->assertDontSee('Area mahasiswa')
             ->assertViewHas('counts', fn (array $counts): bool => (int) $counts['users'] === 1
                 && (int) $counts['roles'] === 3
-                && (int) $counts['permissions'] === 21);
+                && (int) $counts['permissions'] === 18);
 
         $this->get(route('admin.user.index'))->assertOk();
         $this->get(route('admin.role.index'))->assertOk();

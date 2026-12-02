@@ -2,12 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Permission;
-use App\Models\Role;
 use App\Models\User;
-use App\Policies\Admin\Permission\PermissionPolicy;
-use App\Policies\Admin\Role\RolePolicy;
-use App\Policies\Admin\User\UserPolicy;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -28,14 +23,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::policy(User::class, UserPolicy::class);
-        Gate::policy(Role::class, RolePolicy::class);
-        Gate::policy(Permission::class, PermissionPolicy::class);
+        // Dashboard bukan resource model, jadi aksesnya didefinisikan sebagai Gate.
+        $dashboardAbilities = [
+            'view-admin-dashboard',
+            'view-dosen-dashboard',
+            'view-mahasiswa-dashboard',
+        ];
+
+        foreach ($dashboardAbilities as $ability) {
+            Gate::define($ability, fn (User $user): bool => $user->hasPermissionTo($ability));
+        }
+
+        // Dashboard bersama dapat dibuka bila satu saja permission dashboard dimiliki.
+        Gate::define(
+            'view-dashboard',
+            fn (User $user): bool => $user->hasAnyPermissionTo($dashboardAbilities)
+        );
 
         RedirectIfAuthenticated::redirectUsing(function (Request $request): string {
             $user = $request->user();
             abort_unless($user instanceof User, 403, 'Pengguna yang login tidak valid.');
 
+            // Pengguna yang sudah login selalu kembali ke dashboard bersama.
             return route($user->getDashboardRouteName());
         });
     }

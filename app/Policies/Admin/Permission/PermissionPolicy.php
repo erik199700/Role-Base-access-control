@@ -14,6 +14,7 @@ class PermissionPolicy
 
     public function view(User $user, Permission $permission): bool
     {
+        // Admin melihat semua permission; pengguna lain hanya melihat permission dari role-nya.
         return $user->hasPermissionTo('view-permission')
             && ($user->hasRole('admin')
                 || $user->roles()

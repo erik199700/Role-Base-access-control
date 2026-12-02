@@ -52,6 +52,7 @@ class RoleController extends Controller
         if ($isAdmin) {
             $query->withCount('users');
         } else {
+            // Pengguna non-admin hanya melihat role yang benar-benar dimilikinya.
             $query->whereHas('users', function (Builder $users) use ($user): void {
                 $users->whereKey($user->getKey());
             });
@@ -94,8 +95,6 @@ class RoleController extends Controller
      */
     public function store(RoleCreateRequest $request): RedirectResponse
     {
-        Gate::authorize('create', Role::class);
-
         Role::create($request->validated());
 
         if ($request->input('after_create') === 'create_another') {
@@ -120,8 +119,6 @@ class RoleController extends Controller
      */
     public function update(RoleUpdateRequest $request, Role $role): RedirectResponse
     {
-        Gate::authorize('update', $role);
-
         $role->update($request->validated());
 
         return redirect()->route('admin.role.index')->with('success', 'Role berhasil diperbarui.');
@@ -134,6 +131,7 @@ class RoleController extends Controller
     {
         Gate::authorize('delete', $role);
 
+        // Role admin merupakan role sistem dan tidak boleh dihapus.
         if ($role->slug === 'admin') {
             return back()->with('error', 'Role admin tidak dapat dihapus.');
         }
@@ -158,10 +156,9 @@ class RoleController extends Controller
 
     public function updatePermissions(RolePermissionRequest $request, Role $role): RedirectResponse
     {
-        Gate::authorize('updatePermissions', $role);
-
         $validated = $request->validated();
 
+        // Daftar kosong berarti mencabut semua permission; transaksi menjaga sinkronisasi pivot tetap utuh.
         DB::transaction(function () use ($role, $validated): void {
             $role->syncPermissions($validated['permissions'] ?? []);
         });

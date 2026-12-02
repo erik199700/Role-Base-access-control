@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\User;
 
 use App\Http\Requests\IndonesianFormRequest;
+use App\Models\User;
 use Illuminate\Validation\Rule;
 
 class UserRoleRequest extends IndonesianFormRequest
@@ -12,7 +13,10 @@ class UserRoleRequest extends IndonesianFormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $user = $this->route('user');
+
+        return $user instanceof User
+            && ($this->user()?->can('updateRoles', $user) ?? false);
     }
 
     /**
@@ -23,6 +27,7 @@ class UserRoleRequest extends IndonesianFormRequest
     public function rules(): array
     {
         return [
+            // Daftar kosong diperbolehkan untuk mencabut semua role dari user.
             'roles' => ['nullable', 'array'],
             'roles.*' => [
                 'integer',

@@ -17,6 +17,7 @@ if (deleteDialog instanceof HTMLDialogElement) {
     }
 
     if (approvedForm === form) {
+      // Form yang sudah dikonfirmasi dibiarkan submit sekali tanpa membuka dialog lagi.
       approvedForm = null;
       return;
     }
@@ -39,6 +40,7 @@ if (deleteDialog instanceof HTMLDialogElement) {
     const form = pendingForm;
     pendingForm = null;
     deleteDialog.close();
+    // Tandai submit berikutnya sebagai persetujuan agar listener submit tidak berulang.
     approvedForm = form;
     form.requestSubmit();
     approvedForm = null;

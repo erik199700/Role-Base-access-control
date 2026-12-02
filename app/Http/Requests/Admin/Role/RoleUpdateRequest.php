@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Role;
 
 use App\Http\Requests\IndonesianFormRequest;
+use App\Models\Role;
 use Illuminate\Validation\Rule;
 
 class RoleUpdateRequest extends IndonesianFormRequest
@@ -12,7 +13,10 @@ class RoleUpdateRequest extends IndonesianFormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $role = $this->route('role');
+
+        return $role instanceof Role
+            && ($this->user()?->can('update', $role) ?? false);
     }
 
     /**

@@ -31,8 +31,10 @@ class UserSeeder extends Seeder
             );
         }
 
+        // Kredensial admin berasal dari konfigurasi lingkungan, bukan nilai tetap di source code.
         $roleAdmin = Role::where('slug', 'admin')->firstOrFail();
 
+        // Perbarui data akun admin konfigurasi, tetapi jangan menghapus role lain yang telah diberikan.
         $admin = User::updateOrCreate(
             ['email' => $email],
             [

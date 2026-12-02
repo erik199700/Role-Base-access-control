@@ -76,6 +76,7 @@ class LoginUserRequest extends IndonesianFormRequest
 
     public function throttleKey(): string
     {
+        // Batasi percobaan per kombinasi email ternormalisasi dan alamat IP.
         return Str::lower(trim((string) $this->input('email'))).'|'.$this->ip();
     }
 }

@@ -5,7 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\Concerns\HasSearch;
+use App\Policies\Admin\Role\RolePolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 
+#[UsePolicy(RolePolicy::class)]
 class Role extends Model
 {
     use HasSearch;
@@ -24,6 +27,7 @@ class Role extends Model
 
     public function getRouteKeyName(): string
     {
+        // URL role memakai slug agar ID database tidak perlu ditampilkan.
         return 'slug';
     }
 
@@ -43,6 +47,7 @@ class Role extends Model
             ? $permission
             : Permission::where('slug', $permission)->firstOrFail();
 
+        // Menambah satu permission tanpa mencabut permission lain pada role.
         $this->permissions()->syncWithoutDetaching([$permissionModel->id]);
         $this->unsetRelation('permissions');
     }
@@ -59,12 +64,14 @@ class Role extends Model
 
     public function syncPermissions(array $permissionIds): void
     {
+        // Mengganti seluruh assignment; dipakai ketika admin menyimpan daftar permission role.
         $this->permissions()->sync($permissionIds);
         $this->unsetRelation('permissions');
     }
 
     public function hasPermissionTo(string $permission): bool
     {
+        // Relasi yang telah dimuat dipakai ulang agar pemeriksaan permission berikutnya bebas query.
         if (
             $this->relationLoaded('permissions')
             && $this->permissions->every(

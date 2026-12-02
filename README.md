@@ -1,14 +1,14 @@
 # Role-Based Access Control
 
-Aplikasi web berbasis Laravel untuk autentikasi dan pengelolaan pengguna, role, serta permission. Dashboard saat ini menampilkan ringkasan jumlah user, role, dan permission; ketiga route dashboard masih menggunakan tampilan ringkasan yang sama.
+Aplikasi web berbasis Laravel untuk autentikasi dan pengelolaan pengguna, role, serta permission. Semua jenis pengguna memakai dashboard bersama; bagian yang dapat dilihat ditentukan oleh gabungan permission dari seluruh role yang dimiliki akun.
 
 ## Fitur
 
 - Login dan logout dengan session regeneration, normalisasi email, validasi berbahasa Indonesia, serta pembatasan percobaan login.
 - Registrasi publik. User baru otomatis mendapat role `mahasiswa`; verifikasi email tidak diwajibkan.
-- Pengalihan dashboard berdasarkan role: `admin`, `dosen`, atau `mahasiswa`, dengan prioritas tersebut jika user mempunyai lebih dari satu role. Role lain menggunakan route fallback `admin.dashboard`. Pengguna yang sudah login dan membuka `/` atau `/login` diarahkan ke dashboard sesuai role.
+- Dashboard bersama di `/dashboard`. Pengguna yang sudah login dan membuka halaman guest seperti `/` atau `/login` diarahkan kembali ke dashboard bersama.
 - Pengelolaan user, role, permission, dan permission yang dimiliki role.
-- Pengaturan profil sendiri dengan permission terpisah untuk melihat dan memperbarui profil.
+- Pengaturan profil sendiri. Permission `setting-profiles` melindungi form profil sekaligus penyimpanannya.
 - Pencarian server-side dan pagination untuk daftar user, role, dan permission.
 
 ## Teknologi dan persyaratan
@@ -28,9 +28,10 @@ Frontend menggunakan Vite, Tailwind CSS, Bootstrap, dan Bootstrap Icons.
 | Form registrasi | `/` | — |
 | Registrasi | `/register` | `registrasi` (GET), `registrasi.store` (POST) |
 | Login | `/login` | `login`, `login.store` |
-| Dashboard admin | `/admin/dashboard` | `admin.dashboard` |
-| Dashboard dosen | `/dosen/dashboard` | `dosen.dashboard` |
-| Dashboard mahasiswa | `/mahasiswa/dashboard` | `mahasiswa.dashboard` |
+| Dashboard bersama | `/dashboard` | `dashboard` |
+| Alias dashboard admin | `/admin/dashboard` | `admin.dashboard` |
+| Alias dashboard dosen | `/dosen/dashboard` | `dosen.dashboard` |
+| Alias dashboard mahasiswa | `/mahasiswa/dashboard` | `mahasiswa.dashboard` |
 | Pengelolaan role | `/admin/role` | `admin.role.*` |
 | Pengelolaan user | `/admin/user` | `admin.user.*` |
 | Pengelolaan permission | `/admin/permission` | `admin.permission.*` |
@@ -38,13 +39,13 @@ Frontend menggunakan Vite, Tailwind CSS, Bootstrap, dan Bootstrap Icons.
 | Pengaturan profil dosen | `/dosen/edit/profile` | `dosen.edit.profile` |
 | Pengaturan profil mahasiswa | `/mahasiswa/edit/profile` | `mahasiswa.edit.profile` |
 
-Route aplikasi selain halaman guest dilindungi middleware `auth`. Prefix URL seperti `/admin` mengelompokkan route, tetapi bukan pembatas role dengan sendirinya; akses ditentukan middleware permission dan policy yang digunakan.
+Route aplikasi selain halaman guest dilindungi middleware `auth`. Route dashboard bersama memakai middleware bawaan `can:view-dashboard`; alias dashboard lama memeriksa permission dashboard masing-masing lalu mengalihkan ke `/dashboard`. Prefix URL seperti `/admin` mengelompokkan route, tetapi bukan pembatas role dengan sendirinya. Akses ke resource diperiksa oleh policy melalui `Gate::authorize` di controller atau `authorize()` pada FormRequest; middleware permission custom tidak digunakan.
 
 ## Role dan permission
 
 Relasi RBAC disimpan pada tabel `user_roles` dan `role_permissions`. Satu user dapat memiliki beberapa role, dan satu role dapat memiliki beberapa permission.
 
-Dashboard memakai satu route bersama (`/dashboard`). User yang memiliki beberapa role mendapatkan gabungan permission dari seluruh role tersebut; bagian dashboard yang ditampilkan mengikuti permission dashboard yang dimiliki:
+Dashboard memakai satu route bersama (`/dashboard`). Login dan redirect pengguna terautentikasi tidak memilih dashboard berdasarkan role pertama atau urutan prioritas. User yang memiliki beberapa role mendapatkan gabungan permission dari seluruh role tersebut; bagian dashboard yang ditampilkan mengikuti permission dashboard yang dimiliki:
 
 - `view-admin-dashboard`
 - `view-dosen-dashboard`
@@ -52,7 +53,7 @@ Dashboard memakai satu route bersama (`/dashboard`). User yang memiliki beberapa
 
 Seeder memberikan permission dashboard yang sesuai kepada setiap role. `setting-profiles` juga digunakan untuk menyimpan perubahan profil. `user-edit-role` dan `role-edit-permission` masing-masing mengizinkan membuka form serta menyimpan perubahan role user dan permission role.
 
-Route resource menggunakan middleware `permission` untuk memetakan action dan nama resource ke permission. Contohnya, `admin.role.index` membutuhkan `view-role` dan `admin.user.destroy` membutuhkan `delete-user`. Route non-resource menggunakan permission eksplisit. Pada dashboard bersama, pemisah `|` berarti pengguna cukup memiliki salah satu permission yang disebutkan. Route dashboard lama (`/admin/dashboard`, `/dosen/dashboard`, dan `/mahasiswa/dashboard`) mengalihkan pengguna ke `/dashboard` setelah memeriksa permission masing-masing.
+Operasi pada model `User`, `Role`, dan `Permission` diotorisasi oleh policy masing-masing. Controller memakai `Gate::authorize`, sedangkan FormRequest memeriksa otorisasi sebelum validasi input. Laravel menghubungkan model ke policy melalui atribut `UsePolicy`. Akses dashboard memakai Gate karena dashboard bukan resource model; route alias dashboard memakai middleware bawaan `can`.
 
 ### Pembagian permission bawaan
 
@@ -62,17 +63,17 @@ Route resource menggunakan middleware `permission` untuk memetakan action dan na
 - `dosen` hanya mendapat `setting-profiles` dan `view-dosen-dashboard`.
 - `mahasiswa` hanya mendapat `setting-profiles` dan `view-mahasiswa-dashboard`.
 
-Tidak ada bypass permission untuk role `admin`: middleware dan policy tetap memeriksa permission eksplisit. Pengelolaan user, role, dan permission mensyaratkan role `admin` sekaligus permission untuk tindakan terkait. Karena satu user dapat memiliki beberapa role, user dengan role dosen dan mahasiswa akan memiliki akses ke kedua bagian dashboard, tetapi tidak otomatis mendapat akses pengelolaan inti.
+Tidak ada bypass permission untuk role `admin`: Gate dashboard dan policy resource tetap memeriksa permission eksplisit. Pembuatan/penghapusan user serta pengelolaan role dan permission mensyaratkan role `admin` sekaligus permission tindakan terkait. Perubahan data user juga memerlukan `edit-user`; pengguna non-admin yang diberi permission tersebut hanya dapat mengubah akunnya sendiri. Hak melihat daftar diperiksa dengan permission `view-*`; policy/controller juga membatasi data yang terlihat bagi akun non-admin jika permission tersebut diberikan. Karena satu user dapat memiliki beberapa role, user dengan role dosen dan mahasiswa akan memiliki akses ke kedua bagian dashboard, tetapi tidak otomatis mendapat akses pengelolaan inti.
 
 Dashboard bersama menampilkan ringkasan admin hanya jika user memiliki `view-admin-dashboard`; bagian dosen dan mahasiswa ditampilkan sesuai permission masing-masing. URL dashboard lama (`/admin/dashboard`, `/dosen/dashboard`, dan `/mahasiswa/dashboard`) tetap mengalihkan ke dashboard bersama setelah permission masing-masing diperiksa.
 
 Aturan akses tambahan:
 
-- Pengguna non-admin hanya dapat mengakses data user, role, dan permission sesuai cakupan pada policy/controller; misalnya daftar user dibatasi pada akun sendiri.
-- Pengaturan profil berlaku untuk akun sendiri. `setting-profiles` memberi akses melihat form dan menyimpan perubahan.
-- Pengelolaan role dan permission dibatasi kepada admin oleh policy.
-- Akun admin tidak dapat dihapus atau diedit melalui pengelolaan user; role admin tidak dapat diberikan kepada user lain melalui form pengelolaan role.
-- Slug role dan permission adalah identifier akses. Mengubah nama tampilan tidak mengubah slug.
+- Pengguna non-admin hanya dapat mengakses data sesuai cakupan policy/controller; daftar user dibatasi pada akun sendiri, sedangkan role dan permission dibatasi pada yang terkait dengan role pengguna.
+- Pengaturan profil hanya berlaku untuk akun sendiri. `setting-profiles` memberi akses ke form dan penyimpanan; mengganti kata sandi juga meminta kata sandi saat ini.
+- Operasi pembuatan, perubahan, dan penghapusan role/permission mensyaratkan role `admin` serta permission tindakan terkait.
+- Akun admin tidak dapat diedit atau dihapus lewat pengelolaan user; role admin tidak dapat diberikan kepada user lain lewat form pengelolaan role.
+- Slug role dan permission menjadi identifier pada URL. Slug role tidak diedit setelah dibuat; slug permission dibentuk dari nama saat permission diedit.
 - Menghapus role atau permission menghapus relasi terkait melalui foreign key cascade. Menghapus permission dapat mencabut akses dari role yang menggunakannya.
 - Registrasi dibatasi enam request per menit per IP. Login membatasi lima percobaan per email dan IP dalam periode satu menit.
 

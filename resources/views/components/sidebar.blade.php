@@ -1,5 +1,6 @@
 <nav class="sidebar-nav">
 
+    {{-- Pemeriksaan di sidebar hanya mengatur tampilan menu; route tetap dilindungi authorization. --}}
     @if (auth()->user()->hasAnyPermissionTo(['view-admin-dashboard', 'view-dosen-dashboard', 'view-mahasiswa-dashboard']))
     <a class="nav-item {{ request()->routeIs('dashboard') ? 'is-active' : '' }}"
        href="{{ route('dashboard') }}"

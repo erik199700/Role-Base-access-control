@@ -3,6 +3,7 @@
 @section('title', 'Pengaturan Akun')
 
 @section('content')
+{{-- Policy tetap menjadi otorisasi utama; kondisi ini hanya mengatur kontrol yang ditampilkan. --}}
 @php($canUpdateProfile = auth()->user()->can('updateProfile', auth()->user()))
 <div class="admin-form-page profile-settings-page">
   <div class="admin-form-heading">

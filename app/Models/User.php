@@ -5,15 +5,18 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use App\Models\Concerns\HasSearch;
+use App\Policies\Admin\User\UserPolicy;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
+#[UsePolicy(UserPolicy::class)]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -68,6 +71,7 @@ class User extends Authenticatable
 
     public function syncRoles(array $roleIds): void
     {
+        // Sinkronisasi mengganti seluruh role, jadi cache relasi harus dibuang.
         $this->roles()->sync($roleIds);
         $this->unsetRelation('roles');
     }
@@ -75,6 +79,10 @@ class User extends Authenticatable
     /** Periksa role dari relasi yang sudah dimuat atau gunakan query terarah. */
     public function hasRole(string $role): bool
     {
+        if (! $this->relationLoaded('roles')) {
+            $this->load('roles:id,slug');
+        }
+
         if (
             $this->relationLoaded('roles')
             && $this->roles->every(
@@ -98,6 +106,9 @@ class User extends Authenticatable
     /** Permission pengguna merupakan gabungan permission dari seluruh role-nya. */
     public function hasPermissionTo(string $permission): bool
     {
+        // Muat permission dari semua role sekali agar beberapa pemeriksaan Gate tidak memicu query berulang.
+        $this->loadMissing('roles.permissions');
+
         if (
             $this->relationLoaded('roles')
             && $this->roles->every(
@@ -125,6 +136,7 @@ class User extends Authenticatable
     /** @param list<string> $permissions */
     public function hasAnyPermissionTo(array $permissions): bool
     {
+        // Berhenti pada permission pertama yang cocok.
         foreach ($permissions as $permission) {
             if ($this->hasPermissionTo($permission)) {
                 return true;
@@ -136,6 +148,7 @@ class User extends Authenticatable
 
     public function getPermissionSlugs(): Collection
     {
+        // Gunakan relasi yang sudah dimuat jika tersedia; jika tidak, ambil semua slug dalam satu query.
         if (
             $this->relationLoaded('roles')
             && $this->roles->every(

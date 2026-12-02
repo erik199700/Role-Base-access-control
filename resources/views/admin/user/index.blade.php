@@ -63,6 +63,7 @@
         <tbody>
           @forelse ($users as $user)
           @php
+            // Sembunyikan aksi untuk akun admin dan larang pengelolaan akun sendiri dari UI.
             $isAdminRole = $user->roles->contains('slug', 'admin');
             $isCurrentUser = auth()->user()->is($user);
             $canManageRoles = $isAdmin

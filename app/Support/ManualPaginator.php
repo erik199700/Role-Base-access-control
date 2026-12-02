@@ -11,6 +11,7 @@ final class ManualPaginator
     public static function fromQuery(Builder $query, Request $request, int $perPage, string $pageName = 'page',): LengthAwarePaginator
      {
         $currentPage = LengthAwarePaginator::resolveCurrentPage($pageName);
+        // Clone query untuk menghitung total tanpa mengubah query yang akan mengambil halaman aktif.
         $total = (clone $query)->count();
         $items = $query->forPage($currentPage, $perPage)->get();
 
