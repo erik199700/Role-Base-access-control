@@ -13,34 +13,38 @@ class RolePermissionSeeder extends Seeder
      */
     public function run(): void
     {
+        $adminPermissions = [
+            'view-admin-dashboard',
+            'setting-profiles',
+            'view-user',
+            'create-user',
+            'edit-user',
+            'delete-user',
+            'user-edit-role',
+            'view-role',
+            'create-role',
+            'edit-role',
+            'delete-role',
+            'role-edit-permission',
+            'view-permission',
+            'create-permission',
+            'edit-permission',
+            'delete-permission',
+        ];
+
         $dosenPermissions = [
             'view-dosen-dashboard',
             'setting-profiles',
-            'update-profiles',
         ];
 
         $mahasiswaPermissions = [
             'view-mahasiswa-dashboard',
             'setting-profiles',
-            'update-profiles',
         ];
-
-        $adminPermissionIds = Permission::query()
-            ->get(['id', 'modul'])
-            ->filter(fn (Permission $permission): bool => in_array(
-                strtolower($permission->modul),
-                ['user', 'role', 'permission'],
-                true
-            ))
-            ->pluck('id')
-            ->all();
-        $adminPermissionIds[] = Permission::where('slug', 'view-admin-dashboard')
-            ->firstOrFail()
-            ->id;
 
         Role::where('slug', 'admin')
             ->firstOrFail()
-            ->syncPermissions(array_values(array_unique($adminPermissionIds)));
+            ->syncPermissions($this->permissionIds($adminPermissions));
 
         Role::where('slug', 'dosen')
             ->firstOrFail()

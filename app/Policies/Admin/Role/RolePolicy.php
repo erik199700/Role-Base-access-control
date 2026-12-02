@@ -46,6 +46,6 @@ class RolePolicy
     public function updatePermissions(User $user, Role $role): bool
     {
         return $user->hasRole('admin')
-            && $user->hasPermissionTo('role-update-permission');
+            && $user->hasPermissionTo('role-edit-permission');
     }
 }

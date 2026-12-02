@@ -21,7 +21,6 @@ class ProfileSettingsTest extends TestCase
             'password' => 'OldPassword123!',
         ]);
         $this->grantProfilePermission($user, 'setting-profiles');
-        $this->grantProfilePermission($user, 'update-profiles');
 
         $this->actingAs($user)
             ->patch(route('mahasiswa.update.profile'), [
@@ -45,7 +44,7 @@ class ProfileSettingsTest extends TestCase
         $user = User::factory()->create([
             'password' => 'OldPassword123!',
         ]);
-        $this->grantProfilePermission($user, 'update-profiles');
+        $this->grantProfilePermission($user, 'setting-profiles');
 
         $this->actingAs($user)
             ->patch(route('mahasiswa.update.profile'), [
@@ -66,7 +65,7 @@ class ProfileSettingsTest extends TestCase
             'name' => 'Nama Tetap',
             'email' => 'tetap@example.test',
         ]);
-        $this->grantProfilePermission($user, 'update-profiles');
+        $this->grantProfilePermission($user, 'setting-profiles');
         $updatedAt = $user->updated_at->toISOString();
 
         $this->actingAs($user)
@@ -87,7 +86,7 @@ class ProfileSettingsTest extends TestCase
     public function test_empty_profile_submission_is_rejected_by_validation(): void
     {
         $user = User::factory()->create();
-        $this->grantProfilePermission($user, 'update-profiles');
+        $this->grantProfilePermission($user, 'setting-profiles');
 
         $this->actingAs($user)
             ->patch(route('mahasiswa.update.profile'), [])
@@ -118,7 +117,6 @@ class ProfileSettingsTest extends TestCase
     {
         $user = User::factory()->create();
         $this->grantProfilePermission($user, 'setting-profiles', 'dosen');
-        $this->grantProfilePermission($user, 'update-profiles', 'dosen');
 
         $this->actingAs($user)
             ->get(route('dosen.edit.profile'))
@@ -135,7 +133,7 @@ class ProfileSettingsTest extends TestCase
             ->assertSessionHas('success', 'Pengaturan profil berhasil diperbarui.');
     }
 
-    public function test_profile_update_requires_its_permission(): void
+    public function test_profile_permission_also_authorizes_profile_update(): void
     {
         $user = User::factory()->create(['name' => 'Nama Lama']);
         $this->grantProfilePermission($user, 'setting-profiles');
@@ -145,9 +143,10 @@ class ProfileSettingsTest extends TestCase
                 'name' => 'Nama Baru',
                 'email' => $user->email,
             ])
-            ->assertForbidden();
+            ->assertRedirect(route('mahasiswa.edit.profile'))
+            ->assertSessionHas('success', 'Pengaturan profil berhasil diperbarui.');
 
-        $this->assertSame('Nama Lama', $user->fresh()->name);
+        $this->assertSame('Nama Baru', $user->fresh()->name);
     }
 
     public function test_user_cannot_access_another_users_profile_by_url(): void
@@ -155,7 +154,6 @@ class ProfileSettingsTest extends TestCase
         $user = User::factory()->create();
         $otherUser = User::factory()->create(['name' => 'Nama Rahasia']);
         $this->grantProfilePermission($user, 'setting-profiles');
-        $this->grantProfilePermission($user, 'update-profiles');
 
         $this->actingAs($user)
             ->get('/user/'.$otherUser->id.'/settings')
@@ -173,7 +171,7 @@ class ProfileSettingsTest extends TestCase
     {
         $permission = Permission::firstOrCreate(
             ['slug' => $slug],
-            ['nama' => $slug, 'modul' => 'user'],
+            ['nama' => $slug, 'modul' => 'app'],
         );
         $role = Role::firstOrCreate(
             ['slug' => $roleSlug],

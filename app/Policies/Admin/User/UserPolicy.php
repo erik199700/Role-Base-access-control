@@ -66,7 +66,7 @@ class UserPolicy
     public function updateProfile(User $user, User $profile): bool
     {
         return $user->is($profile)
-            && $user->hasPermissionTo('update-profiles');
+            && $user->hasPermissionTo('setting-profiles');
     }
 
     /**
@@ -97,18 +97,18 @@ class UserPolicy
     }
     public function editRoles(User $user, User $targetUser): bool
     {
-        return $this->canManageRoles($user, $targetUser, 'user-edit-role');
+        return $this->canManageRoles($user, $targetUser);
     }
 
     public function updateRoles(User $user, User $targetUser): bool
     {
-        return $this->canManageRoles($user, $targetUser, 'user-update-role');
+        return $this->canManageRoles($user, $targetUser);
     }
 
-    private function canManageRoles(User $user, User $targetUser, string $permission): bool
+    private function canManageRoles(User $user, User $targetUser): bool
     {
         return $user->hasRole('admin')
-            && $user->hasPermissionTo($permission)
+            && $user->hasPermissionTo('user-edit-role')
             && ! $user->is($targetUser)
             && ! $targetUser->hasRole('admin');
     }

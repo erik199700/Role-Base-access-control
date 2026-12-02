@@ -67,7 +67,6 @@
             $isCurrentUser = auth()->user()->is($user);
             $canManageRoles = $isAdmin
                 && $userPermissions->contains('user-edit-role')
-                && $userPermissions->contains('user-update-role')
                 && !$isCurrentUser
                 && !$isAdminRole;
             $canEditUser = $userPermissions->contains('edit-user') && !$isAdminRole;

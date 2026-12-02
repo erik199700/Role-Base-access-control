@@ -50,7 +50,7 @@ Dashboard memakai satu route bersama (`/dashboard`). User yang memiliki beberapa
 - `view-dosen-dashboard`
 - `view-mahasiswa-dashboard`
 
-Seeder memberikan permission dashboard yang sesuai kepada role `dosen` dan `mahasiswa`. Permission lain yang digunakan aplikasi antara lain `setting-profiles`, `update-profiles`, `view-user`, `view-role`, dan `view-permission`.
+Seeder memberikan permission dashboard yang sesuai kepada setiap role. `setting-profiles` juga digunakan untuk menyimpan perubahan profil. `user-edit-role` dan `role-edit-permission` masing-masing mengizinkan membuka form serta menyimpan perubahan role user dan permission role.
 
 Route resource menggunakan middleware `permission` untuk memetakan action dan nama resource ke permission. Contohnya, `admin.role.index` membutuhkan `view-role` dan `admin.user.destroy` membutuhkan `delete-user`. Route non-resource menggunakan permission eksplisit. Pada dashboard bersama, pemisah `|` berarti pengguna cukup memiliki salah satu permission yang disebutkan. Route dashboard lama (`/admin/dashboard`, `/dosen/dashboard`, dan `/mahasiswa/dashboard`) mengalihkan pengguna ke `/dashboard` setelah memeriksa permission masing-masing.
 
@@ -58,9 +58,9 @@ Route resource menggunakan middleware `permission` untuk memetakan action dan na
 
 `RolePermissionSeeder` menyinkronkan permission role bawaan:
 
-- `admin` mendapat permission dari modul `user`, `role`, dan `permission`, serta `view-admin-dashboard`. Termasuk permission pengaturan profil admin.
-- `dosen` hanya mendapat `setting-profiles`, `update-profiles`, dan `view-dosen-dashboard`.
-- `mahasiswa` hanya mendapat `setting-profiles`, `update-profiles`, dan `view-mahasiswa-dashboard`.
+- `admin` mendapat permission pengelolaan user, role, dan permission, termasuk `user-edit-role`, `role-edit-permission`, `setting-profiles`, dan `view-admin-dashboard`.
+- `dosen` hanya mendapat `setting-profiles` dan `view-dosen-dashboard`.
+- `mahasiswa` hanya mendapat `setting-profiles` dan `view-mahasiswa-dashboard`.
 
 Tidak ada bypass permission untuk role `admin`: middleware dan policy tetap memeriksa permission eksplisit. Pengelolaan user, role, dan permission mensyaratkan role `admin` sekaligus permission untuk tindakan terkait. Karena satu user dapat memiliki beberapa role, user dengan role dosen dan mahasiswa akan memiliki akses ke kedua bagian dashboard, tetapi tidak otomatis mendapat akses pengelolaan inti.
 
@@ -69,7 +69,7 @@ Dashboard bersama menampilkan ringkasan admin hanya jika user memiliki `view-adm
 Aturan akses tambahan:
 
 - Pengguna non-admin hanya dapat mengakses data user, role, dan permission sesuai cakupan pada policy/controller; misalnya daftar user dibatasi pada akun sendiri.
-- Pengaturan profil berlaku untuk akun sendiri. `setting-profiles` memberi akses melihat form dan `update-profiles` memberi akses menyimpan perubahan.
+- Pengaturan profil berlaku untuk akun sendiri. `setting-profiles` memberi akses melihat form dan menyimpan perubahan.
 - Pengelolaan role dan permission dibatasi kepada admin oleh policy.
 - Akun admin tidak dapat dihapus atau diedit melalui pengelolaan user; role admin tidak dapat diberikan kepada user lain melalui form pengelolaan role.
 - Slug role dan permission adalah identifier akses. Mengubah nama tampilan tidak mengubah slug.

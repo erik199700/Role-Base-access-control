@@ -35,14 +35,14 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:view-admin-dashboard');
         Route::get('/edit/profile', [UserSetingController::class, 'edit'])->name('edit.profile')->middleware('permission:setting-profiles');
         Route::patch('/update/profile', [UserSetingController::class, 'update'])->name('update.profile')
-            ->middleware('permission:update-profiles');
+            ->middleware('permission:setting-profiles');
 
         Route::resource('role', RoleController::class)->middleware('permission')->except('show');
         Route::get('role/{role}/permissions', [RoleController::class, 'editPermissions'])
             ->middleware('permission:role-edit-permission')
             ->name('role.permissions.edit');
         Route::put('role/{role}/permissions', [RoleController::class, 'updatePermissions'])
-            ->middleware('permission:role-update-permission')
+            ->middleware('permission:role-edit-permission')
             ->name('role.permissions.update');
 
         Route::resource('user', UserController::class)->middleware('permission')->except('show');
@@ -50,7 +50,7 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:user-edit-role')
             ->name('user.roles.edit');
         Route::put('user/{user}/roles', [UserController::class, 'updateRoles'])
-            ->middleware('permission:user-update-role')
+            ->middleware('permission:user-edit-role')
             ->name('user.roles.update');
         Route::resource('permission', PermissionController::class)->middleware('permission')->except('show');
     });
@@ -60,7 +60,7 @@ Route::middleware('auth')->group(function () {
             ->name('dashboard')
             ->middleware('permission:view-dosen-dashboard');
         Route::get('/edit/profile', [UserSetingController::class, 'edit'])->name('edit.profile')->middleware('permission:setting-profiles');
-        Route::patch('/update/profile', [UserSetingController::class, 'update'])->name('update.profile')->middleware('permission:update-profiles');
+        Route::patch('/update/profile', [UserSetingController::class, 'update'])->name('update.profile')->middleware('permission:setting-profiles');
     });
 
     Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
@@ -68,7 +68,7 @@ Route::middleware('auth')->group(function () {
             ->name('dashboard')
             ->middleware('permission:view-mahasiswa-dashboard');
         Route::get('/edit/profile', [UserSetingController::class, 'edit'])->name('edit.profile')->middleware('permission:setting-profiles');
-        Route::patch('/update/profile', [UserSetingController::class, 'update'])->name('update.profile')->middleware('permission:update-profiles');
+        Route::patch('/update/profile', [UserSetingController::class, 'update'])->name('update.profile')->middleware('permission:setting-profiles');
     });
 
 

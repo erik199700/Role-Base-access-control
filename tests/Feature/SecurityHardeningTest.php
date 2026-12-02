@@ -86,22 +86,36 @@ class SecurityHardeningTest extends TestCase
         (new PermissionSeeder)->run();
         (new RolePermissionSeeder)->run();
 
+        foreach ([
+            'role-edit-permission',
+            'setting-profiles',
+            'user-edit-role',
+            'view-admin-dashboard',
+            'view-dosen-dashboard',
+            'view-mahasiswa-dashboard',
+        ] as $slug) {
+            $this->assertDatabaseHas('permissions', [
+                'slug' => $slug,
+                'modul' => 'app',
+            ]);
+        }
+        foreach (['role-update-permission', 'update-profiles', 'user-update-role'] as $removedSlug) {
+            $this->assertDatabaseMissing('permissions', ['slug' => $removedSlug]);
+        }
+
         $this->assertEqualsCanonicalizing([
             'view-admin-dashboard',
             'setting-profiles',
-            'update-profiles',
             'view-user',
             'create-user',
             'edit-user',
             'delete-user',
             'user-edit-role',
-            'user-update-role',
             'view-role',
             'create-role',
             'edit-role',
             'delete-role',
             'role-edit-permission',
-            'role-update-permission',
             'view-permission',
             'create-permission',
             'edit-permission',
@@ -110,12 +124,10 @@ class SecurityHardeningTest extends TestCase
         $this->assertEqualsCanonicalizing([
             'view-dosen-dashboard',
             'setting-profiles',
-            'update-profiles',
         ], $dosenRole->fresh()->permissions()->pluck('slug')->all());
         $this->assertEqualsCanonicalizing([
             'view-mahasiswa-dashboard',
             'setting-profiles',
-            'update-profiles',
         ], $mahasiswaRole->fresh()->permissions()->pluck('slug')->all());
     }
 

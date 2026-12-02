@@ -259,9 +259,9 @@ class RbacAccessTest extends TestCase
         ]);
 
         $permission = Permission::create([
-            'nama' => 'Update User Role',
-            'slug' => 'user-update-role',
-            'modul' => 'User',
+            'nama' => 'User Edit Role',
+            'slug' => 'user-edit-role',
+            'modul' => 'app',
         ]);
 
         $role->givePermissionTo($permission);
@@ -295,9 +295,9 @@ class RbacAccessTest extends TestCase
         ]);
 
         $permission = Permission::create([
-            'nama' => 'Update User Role',
-            'slug' => 'user-update-role',
-            'modul' => 'User',
+            'nama' => 'User Edit Role',
+            'slug' => 'user-edit-role',
+            'modul' => 'app',
         ]);
 
         $adminRole->givePermissionTo($permission);
@@ -336,9 +336,9 @@ class RbacAccessTest extends TestCase
         ]);
 
         $permission = Permission::create([
-            'nama' => 'Update User Role',
-            'slug' => 'user-update-role',
-            'modul' => 'User',
+            'nama' => 'User Edit Role',
+            'slug' => 'user-edit-role',
+            'modul' => 'app',
         ]);
 
         $adminRole->givePermissionTo($permission);
@@ -378,9 +378,9 @@ class RbacAccessTest extends TestCase
             'slug' => 'petugas',
         ]);
         $updateRolePermission = Permission::create([
-            'nama' => 'Update User Role',
-            'slug' => 'user-update-role',
-            'modul' => 'User',
+            'nama' => 'User Edit Role',
+            'slug' => 'user-edit-role',
+            'modul' => 'app',
         ]);
         $actorRole->givePermissionTo($updateRolePermission);
         $actor->assignRole($actorRole);
@@ -558,9 +558,9 @@ class RbacAccessTest extends TestCase
             'slug' => 'petugas',
         ]);
         $updateRolePermission = Permission::create([
-            'nama' => 'Update User Role',
-            'slug' => 'user-update-role',
-            'modul' => 'User',
+            'nama' => 'User Edit Role',
+            'slug' => 'user-edit-role',
+            'modul' => 'app',
         ]);
         $userRole->givePermissionTo($updateRolePermission);
         $user->assignRole($userRole);
@@ -677,9 +677,9 @@ class RbacAccessTest extends TestCase
         ]);
 
         $permission = Permission::create([
-            'nama' => 'Update User Role',
-            'slug' => 'user-update-role',
-            'modul' => 'User',
+            'nama' => 'User Edit Role',
+            'slug' => 'user-edit-role',
+            'modul' => 'app',
         ]);
 
         $adminRole->givePermissionTo($permission);
@@ -728,9 +728,9 @@ class RbacAccessTest extends TestCase
         ]);
 
         $permission = Permission::create([
-            'nama' => 'Update User Role',
-            'slug' => 'user-update-role',
-            'modul' => 'User',
+            'nama' => 'User Edit Role',
+            'slug' => 'user-edit-role',
+            'modul' => 'app',
         ]);
 
         $adminRole->givePermissionTo($permission);
@@ -788,9 +788,9 @@ class RbacAccessTest extends TestCase
         ]);
 
         $permission = Permission::create([
-            'nama' => 'Update User Role',
-            'slug' => 'user-update-role',
-            'modul' => 'User',
+            'nama' => 'User Edit Role',
+            'slug' => 'user-edit-role',
+            'modul' => 'app',
         ]);
 
         $adminRole->givePermissionTo($permission);
@@ -842,9 +842,9 @@ class RbacAccessTest extends TestCase
         ]);
 
         $permission = Permission::create([
-            'nama' => 'Update User Role',
-            'slug' => 'user-update-role',
-            'modul' => 'User',
+            'nama' => 'User Edit Role',
+            'slug' => 'user-edit-role',
+            'modul' => 'app',
         ]);
 
         $adminRole->givePermissionTo($permission);
@@ -873,9 +873,9 @@ class RbacAccessTest extends TestCase
     {
         $adminRole = Role::create(['nama' => 'Admin', 'slug' => 'admin']);
         $adminRole->givePermissionTo(Permission::create([
-            'nama' => 'Update User Role',
-            'slug' => 'user-update-role',
-            'modul' => 'User',
+            'nama' => 'User Edit Role',
+            'slug' => 'user-edit-role',
+            'modul' => 'app',
         ]));
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
@@ -1460,12 +1460,7 @@ class RbacAccessTest extends TestCase
         $adminRole->givePermissionTo(Permission::create([
             'nama' => 'Edit User Roles',
             'slug' => 'user-edit-role',
-            'modul' => 'User',
-        ]));
-        $adminRole->givePermissionTo(Permission::create([
-            'nama' => 'Update User Roles',
-            'slug' => 'user-update-role',
-            'modul' => 'User',
+            'modul' => 'app',
         ]));
         $mahasiswaRole = Role::create(['nama' => 'Mahasiswa', 'slug' => 'mahasiswa']);
         $admin = User::factory()->create();
@@ -1525,12 +1520,8 @@ class RbacAccessTest extends TestCase
             ->assertForbidden();
     }
 
-    // 28 — User tanpa permission tidak dapat memperbarui Permission pada Role
-    // uji endpoint role.permissions.update.
-    // Pengguna hanya memiliki role-edit-permission,
-    // tetapi tidak memiliki role-update-permission. Dengan demikian,
-    // ia tidak boleh menyimpan perubahan.
-    public function test_user_without_role_update_permission_cannot_update_role_permissions(): void
+    // 28 — User tanpa role-edit-permission tidak dapat memperbarui Permission pada Role.
+    public function test_user_without_role_edit_permission_cannot_update_role_permissions(): void
     {
         $user = User::factory()->create();
 
@@ -1539,10 +1530,10 @@ class RbacAccessTest extends TestCase
             'slug' => 'mahasiswa',
         ]);
 
-        $editPermission = Permission::create([
-            'nama' => 'Role Edit Permission',
+        $viewRole = Permission::create([
+            'nama' => 'View Role',
             'modul' => 'Role',
-            'slug' => 'role-edit-permission',
+            'slug' => 'view-role',
         ]);
 
         $newPermission = Permission::create([
@@ -1551,7 +1542,7 @@ class RbacAccessTest extends TestCase
             'slug' => 'view-user',
         ]);
 
-        $role->givePermissionTo($editPermission);
+        $role->givePermissionTo($viewRole);
         $user->assignRole($role);
 
         $this->actingAs($user)
@@ -1566,24 +1557,21 @@ class RbacAccessTest extends TestCase
         ]);
     }
 
-    //     29 — Admin dengan permission dapat memperbarui Permission pada Role
-    // Sekarang kita uji jalur yang diizinkan.
-    // Admin memiliki role-update-permission,
-    // sehingga seharusnya dapat menambahkan Permission ke Role Mahasiswa.
-    public function test_admin_with_role_update_permission_can_update_role_permissions(): void
+    //     29 — Admin dengan role-edit-permission dapat memperbarui Permission pada Role.
+    public function test_admin_with_role_edit_permission_can_update_role_permissions(): void
     {
         $adminRole = Role::create([
             'nama' => 'Admin',
             'slug' => 'admin',
         ]);
 
-        $updatePermission = Permission::create([
-            'nama' => 'Role Update Permission',
-            'modul' => 'Role',
-            'slug' => 'role-update-permission',
+        $editPermission = Permission::create([
+            'nama' => 'Role Edit Permission',
+            'modul' => 'app',
+            'slug' => 'role-edit-permission',
         ]);
 
-        $adminRole->givePermissionTo($updatePermission);
+        $adminRole->givePermissionTo($editPermission);
 
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
@@ -1598,6 +1586,10 @@ class RbacAccessTest extends TestCase
             'modul' => 'User',
             'slug' => 'view-user',
         ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.role.permissions.edit', $targetRole))
+            ->assertOk();
 
         $this->actingAs($admin)
             ->put(route('admin.role.permissions.update', $targetRole), [
@@ -1622,13 +1614,13 @@ class RbacAccessTest extends TestCase
             'slug' => 'admin',
         ]);
 
-        $updatePermission = Permission::create([
-            'nama' => 'Role Update Permission',
-            'modul' => 'Role',
-            'slug' => 'role-update-permission',
+        $editPermission = Permission::create([
+            'nama' => 'Role Edit Permission',
+            'modul' => 'app',
+            'slug' => 'role-edit-permission',
         ]);
 
-        $adminRole->givePermissionTo($updatePermission);
+        $adminRole->givePermissionTo($editPermission);
 
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
@@ -1660,13 +1652,13 @@ class RbacAccessTest extends TestCase
             'slug' => 'admin',
         ]);
 
-        $updatePermission = Permission::create([
-            'nama' => 'Role Update Permission',
-            'modul' => 'Role',
-            'slug' => 'role-update-permission',
+        $editPermission = Permission::create([
+            'nama' => 'Role Edit Permission',
+            'modul' => 'app',
+            'slug' => 'role-edit-permission',
         ]);
 
-        $adminRole->givePermissionTo($updatePermission);
+        $adminRole->givePermissionTo($editPermission);
 
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
@@ -1705,13 +1697,13 @@ class RbacAccessTest extends TestCase
             'slug' => 'admin',
         ]);
 
-        $updatePermission = Permission::create([
-            'nama' => 'Role Update Permission',
-            'modul' => 'Role',
-            'slug' => 'role-update-permission',
+        $editPermission = Permission::create([
+            'nama' => 'Role Edit Permission',
+            'modul' => 'app',
+            'slug' => 'role-edit-permission',
         ]);
 
-        $adminRole->givePermissionTo($updatePermission);
+        $adminRole->givePermissionTo($editPermission);
 
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
@@ -1757,13 +1749,13 @@ class RbacAccessTest extends TestCase
             'slug' => 'admin',
         ]);
 
-        $updatePermission = Permission::create([
-            'nama' => 'Role Update Permission',
-            'modul' => 'Role',
-            'slug' => 'role-update-permission',
+        $editPermission = Permission::create([
+            'nama' => 'Role Edit Permission',
+            'modul' => 'app',
+            'slug' => 'role-edit-permission',
         ]);
 
-        $adminRole->givePermissionTo($updatePermission);
+        $adminRole->givePermissionTo($editPermission);
 
         $admin = User::factory()->create();
         $admin->assignRole($adminRole);
